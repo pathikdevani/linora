@@ -1,0 +1,21 @@
+# Changelog
+
+All notable changes to Linora are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html): one version for the whole monorepo. While the version is 0.x, a minor release may break things; every break is listed under **Changed** or **Removed** with upgrade notes.
+
+Contracts keep their own counters as well: `PROTOCOL_VERSION` (realtime wire format), `DOC_RULES_VERSION` (document rules), the additive-only `/v1` API, and forward-only database migrations.
+
+## [Unreleased]
+The first public release, to be tagged `v0.1.0`.
+
+### Added
+- WebGL2 canvas: rectangles, ellipses, polygons, stars, lines, arrows, pencil paths, text (edited in place) and frames with device presets; layers panel with drag and drop; properties panel; per-user undo and redo.
+- Realtime multiplayer: live cursors, selections and edits over a binary WebSocket protocol, with server-side sequencing and validation, presence interest management and overload control.
+- Projects, files and pages with members and roles, stored in Postgres 18; page snapshots in a local directory or an S3-compatible bucket; background compaction.
+- Public HTTP API under `/v1` with an OpenAPI description (`docs/api/openapi.json`), sessions, personal access tokens and rate limits.
+- MCP server (`apps/mcp`) with 23 tools over stdio and Streamable HTTP, so AI agents can read and edit files as live collaborators ([setup guide](docs/guides/mcp.md)).
+- Doc workers for queries and PNG/SVG renders.
+- Container images for every tier, a prod-like Docker Compose stack (`npm run prod:env`, `npm run prod:up`), a smoke test, and deploy notes for any container platform.
+- Benchmarks (`npm run bench`) and a realtime load generator (`tools/loadtest`), with published results in `docs/perf` and `tools/loadtest/results`.
+- Apache-2.0 licence, DCO sign-off, and the community files: contributing guide, code of conduct, security policy, governance, issue and pull request templates.
+
+[Unreleased]: https://github.com/pathikdevani/linora/commits/main

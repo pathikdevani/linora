@@ -1,0 +1,9 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    // Environment-neutral: no DOM and no Node typings. Globals that exist in both runtimes
+    // (TextEncoder/TextDecoder) are reached through globalThis with a local type.
+    "lib": ["ES2022"]
+  },
+  "include": ["src"]
+}

@@ -1,0 +1,19 @@
+{
+  "name": "@linorahq/mcp",
+  "private": true,
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "type": "module",
+  "description": "MCP adapter over the public API (stdio + Streamable HTTP).",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p .",
+    "test": "node --env-file-if-exists=../../.env --test --test-concurrency=1 'test/*.test.ts'",
+    "bench": "node --env-file-if-exists=../../.env bench/run.ts"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2"
+  }
+}

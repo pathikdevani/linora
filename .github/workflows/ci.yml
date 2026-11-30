@@ -1,0 +1,140 @@
+# CI (ADR 0904): every push to main, every pull request, or by hand. Four parallel jobs, each well under
+# 10 minutes: check + build, tests against Postgres 18 and S3 in strict mode, image build + end-to-end smoke
+# of the prod-like stack, and a dependency audit. Perf benches are not run here (too noisy on shared
+# runners); see bench.yml (manual). No test launches a browser, so no Playwright browsers are installed.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  NODE_VERSION: 26.4.0
+  # npm ci verifies every tarball against package-lock.json; tools/check-deps.mjs (in `npm run check`)
+  # requires registry URLs + sha512 hashes for all of them and the pinned uWS tarball (SR-22).
+  npm_config_audit: "false"
+  npm_config_fund: "false"
+
+jobs:
+  check:
+    name: Typecheck, check, build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - name: npm run check (typecheck, dependency rules, lockfile integrity, dependency licences, OpenAPI drift)
+        run: npm run check
+      - name: npm run build (web app + compiled servers in dist/)
+        run: npm run build
+
+  test:
+    name: Test (Postgres 18, S3, strict)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: linora
+          POSTGRES_PASSWORD: linora
+          POSTGRES_DB: linora
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U linora -d linora"
+          --health-interval 2s --health-timeout 3s --health-retries 30
+      s3:
+        image: versity/versitygw:v1.11.0
+        env:
+          ROOT_ACCESS_KEY_ID: linora
+          ROOT_SECRET_ACCESS_KEY: linoradevsecret
+          VGW_PORT: ":9000"
+          VGW_REGION: us-east-1
+          VGW_HEALTH: /health
+          VGW_QUIET: "true"
+          VGW_BACKEND: posix
+          VGW_BACKEND_ARG: /tmp
+        ports: ["9000:9000"]
+        options: >-
+          --health-cmd "wget -q -O /dev/null http://127.0.0.1:9000/health"
+          --health-interval 2s --health-timeout 3s --health-retries 30
+    env:
+      DATABASE_URL: postgres://linora:linora@localhost:5432/linora
+      # Strict mode: DB- and S3-backed tests fail instead of skipping when the service is unreachable.
+      LINORA_REQUIRE_DB: "1"
+      LINORA_REQUIRE_S3: "1"
+      LINORA_S3_ENDPOINT: http://127.0.0.1:9000
+      LINORA_S3_REGION: us-east-1
+      LINORA_S3_ACCESS_KEY_ID: linora
+      LINORA_S3_SECRET_ACCESS_KEY: linoradevsecret
+      LINORA_S3_FORCE_PATH_STYLE: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - name: Dev environment as a fresh checkout has it (.env from .env.example, fresh token key)
+        run: |
+          cp .env.example .env
+          echo "LINORA_TOKEN_KEYS=ci1:$(openssl rand -base64 32)" >> "$GITHUB_ENV"
+      - run: npm run db:migrate
+      - run: npm test
+
+  images:
+    name: Images + prod-like smoke
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - name: Secrets for the stack (.env.prod, random per run)
+        run: npm run prod:env
+      - name: Build every image and start the stack
+        run: npm run prod:up
+      - name: End-to-end smoke through the edge
+        run: node deploy/smoke.mjs http://127.0.0.1:8080
+      - name: Image sizes
+        if: always()
+        run: docker image ls --filter 'reference=linora-prod-*' --format '{{.Repository}} {{.Size}}'
+      - name: Service logs on failure
+        if: failure()
+        run: docker compose -f docker-compose.prod.yml --env-file .env.prod logs --no-color --tail 200
+      - name: Tear down
+        if: always()
+        run: docker compose -f docker-compose.prod.yml --env-file .env.prod down -v
+
+  audit:
+    name: Dependency audit and licences
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      # Lockfile-only: reads package-lock.json, installs nothing. Fails on high/critical advisories in
+      # runtime dependencies (SR-22); the other jobs do not depend on it.
+      - run: npm audit --omit=dev --audit-level=high --package-lock-only
+      # Lockfile-only too: every package, on every platform, must declare an allowed licence; GPL, LGPL, AGPL,
+      # proprietary, missing and unknown licences fail (ADR 0907). Also part of `npm run check`.
+      - name: Dependency licences
+        run: npm run check:licenses

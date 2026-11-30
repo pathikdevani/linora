@@ -1,0 +1,9 @@
+{
+  // Tests run under Node (node:test), so they get Node typings; src stays checked without them (../tsconfig.json).
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2022"],
+    "types": ["node"]
+  },
+  "include": ["."]
+}

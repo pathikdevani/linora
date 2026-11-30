@@ -1,0 +1,20 @@
+{
+  "name": "@linorahq/docworker",
+  "private": true,
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "type": "module",
+  "description": "Doc workers (queries, render) and compactor mode (--mode=worker|compactor).",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p .",
+    "test": "node --env-file-if-exists=../../.env --test --test-concurrency=1 'test/*.test.ts'",
+    "bench": "node --env-file-if-exists=../../.env bench/run.ts"
+  },
+  "dependencies": {
+    "@resvg/resvg-js": "2.6.2",
+    "postgres": "4.1.1"
+  }
+}

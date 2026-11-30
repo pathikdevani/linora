@@ -1,0 +1,16 @@
+{
+  "name": "@linorahq/sync-client",
+  "private": true,
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "type": "module",
+  "description": "Realtime connection (DOM-free) and page replica session, undo stacks, presence. ES2022 + global WebSocket/fetch.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./connection": "./src/connection.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p . && tsc --noEmit -p test",
+    "test": "node --test 'test/*.test.ts'"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    // ES2024 for Atomics.waitAsync (SAB rings between gateway and owner threads, ADR 0020).
+    "lib": ["ES2024"],
+    "types": ["node"]
+  },
+  "include": ["src", "test", "bench"]
+}

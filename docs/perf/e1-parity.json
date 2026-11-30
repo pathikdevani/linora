@@ -1,0 +1,528 @@
+{
+  "date": "2026-11-27T19:40:33.699Z",
+  "before": "7309587 (7309587)",
+  "after": "working tree",
+  "rows": [
+    {
+      "step": "draw rect",
+      "same": true,
+      "diverges": null,
+      "diff": "",
+      "shotSame": true,
+      "shotDiff": null,
+      "errorBefore": null,
+      "errorAfter": null
+    },
+    {
+      "step": "draw ellipse (shift = circle)",
+      "same": true,
+      "diverges": null,
+      "diff": "",
+      "shotSame": true,
+      "shotDiff": null,
+      "errorBefore": null,
+      "errorAfter": null
+    },
+    {
+      "step": "draw line (shift = 45°)",
+      "same": true,
+      "diverges": null,
+      "diff": "",
+      "shotSame": true,
+      "shotDiff": null,
+      "errorBefore": null,
+      "errorAfter": null
+    },
+    {
+      "step": "draw arrow (alt = from center)",
+      "same": true,
+      "diverges": null,
+      "diff": "",
+      "shotSame": true,
+      "shotDiff": null,
+      "errorBefore": null,
+      "errorAfter": null
+    },
+    {
+      "step": "draw polygon",
+      "same": true,
+      "diverges": null,
+      "diff": "",
+      "shotSame": true,
+      "shotDiff": null,
+      "errorBefore": null,
+      "errorAfter": null
+    },
+    {
+      "step": "draw star",
+      "same": true,
+      "diverges": null,
+      "diff": "",
+      "shotSame": true,
+      "shotDiff": null,
+      "errorBefore": null,
+      "errorAfter": null
+    },
+    {
+      "step": "click = 100x100 rect",
+      "same": true,
+      "diverges": null,
+      "diff": "",
+      "shotSame": true,
+      "shotDiff": null,
+      "errorBefore": null,
+      "errorAfter": null
+    },
+    {
+      "step": "pencil stroke",
+      "same": true,
+      "diverges": null,
+      "diff": "",
+      "shotSame": true,
+      "shotDiff": null,
+      "errorBefore": null,
+      "errorAfter": null
+    },
+    {
+      "step": "select by click",
+      "same": true,
+      "diverges": null,
+      "diff": "",
+      "shotSame": true,
+      "shotDiff": null,
+      "errorBefore": null,
+      "errorAfter": null
+    },
+    {
+      "step": "move drag",
+      "same": true,
+      "diverges": null,
+      "diff": "",
+      "shotSame": true,
+      "shotDiff": null,
+      "errorBefore": null,
+      "errorAfter": null
+    },
+    {
+      "step": "shift-click adds",
+      "same": true,
+      "diverges": null,
+      "diff": "",
+      "shotSame": true,
+      "shotDiff": null,
+      "errorBefore": null,
+      "errorAfter": null
+    },
+    {
+      "step": "alt-drag duplicates",
+      "same": true,
+      "diverges": null,
+      "diff": "",
+      "shotSame": true,
+      "shotDiff": null,
+      "errorBefore": null,
+      "errorAfter": null
+    },
+    {
+      "step": "resize corner",
+      "same": true,
+      "diverges": null,
+      "diff": "",
+      "shotSame": true,
+      "shotDiff": null,
+      "errorBefore": null,
+      "errorAfter": null
+    },
+    {
+      "step": "resize edge (shift = keep ratio)",
+      "same": true,
+      "diverges": null,
+      "diff": "",
+      "shotSame": true,
+      "shotDiff": null,
+      "errorBefore": null,
+      "errorAfter": null
+    },
+    {
+      "step": "resize corner (alt = from center)",
+      "same": true,
+      "diverges": null,
+      "diff": "",
+      "shotSame": false,
+      "shotDiff": {
+        "pixels": 1,
+        "maxDelta": 1
+      },
+      "errorBefore": null,
+      "errorAfter": null
+    },
+    {
+      "step": "line endpoint drag",
+      "same": true,
+      "diverges": null,
+      "diff": "",
+      "shotSame": false,
+      "shotDiff": {
+        "pixels": 1,
+        "maxDelta": 1
+      },
+      "errorBefore": null,
+      "errorAfter": null
+    },
+    {
+      "step": "nudge (arrow, shift+arrow)",
+      "same": true,
+      "diverges": null,
+      "diff": "",
+      "shotSame": false,
+      "shotDiff": {
+        "pixels": 1,
+        "maxDelta": 1
+      },
+      "errorBefore": null,
+      "errorAfter": null
+    },
+    {
+      "step": "duplicate (cmd+D)",
+      "same": true,
+      "diverges": null,
+      "diff": "",
+      "shotSame": false,
+      "shotDiff": {
+        "pixels": 1,
+        "maxDelta": 1
+      },
+      "errorBefore": null,
+      "errorAfter": null
+    },
+    {
+      "step": "copy, paste twice",
+      "same": true,
+      "diverges": null,
+      "diff": "",
+      "shotSame": false,
+      "shotDiff": {
+        "pixels": 1,
+        "maxDelta": 1
+      },
+      "errorBefore": null,
+      "errorAfter": null
+    },
+    {
+      "step": "cut",
+      "same": true,
+      "diverges": null,
+      "diff": "",
+      "shotSame": false,
+      "shotDiff": {
+        "pixels": 1,
+        "maxDelta": 1
+      },
+      "errorBefore": null,
+      "errorAfter": null
+    },
+    {
+      "step": "bring forward / to back",
+      "same": true,
+      "diverges": null,
+      "diff": "",
+      "shotSame": false,
+      "shotDiff": {
+        "pixels": 1,
+        "maxDelta": 1
+      },
+      "errorBefore": null,
+      "errorAfter": null
+    },
+    {
+      "step": "send backward / to front",
+      "same": true,
+      "diverges": null,
+      "diff": "",
+      "shotSame": false,
+      "shotDiff": {
+        "pixels": 1,
+        "maxDelta": 1
+      },
+      "errorBefore": null,
+      "errorAfter": null
+    },
+    {
+      "step": "select all",
+      "same": true,
+      "diverges": null,
+      "diff": "",
+      "shotSame": false,
+      "shotDiff": {
+        "pixels": 1,
+        "maxDelta": 1
+      },
+      "errorBefore": null,
+      "errorAfter": null
+    },
+    {
+      "step": "marquee",
+      "same": true,
+      "diverges": null,
+      "diff": "",
+      "shotSame": false,
+      "shotDiff": {
+        "pixels": 3,
+        "maxDelta": 1
+      },
+      "errorBefore": null,
+      "errorAfter": null
+    },
+    {
+      "step": "shift-marquee adds",
+      "same": true,
+      "diverges": null,
+      "diff": "",
+      "shotSame": true,
+      "shotDiff": null,
+      "errorBefore": null,
+      "errorAfter": null
+    },
+    {
+      "step": "delete",
+      "same": true,
+      "diverges": null,
+      "diff": "",
+      "shotSame": true,
+      "shotDiff": null,
+      "errorBefore": null,
+      "errorAfter": null
+    },
+    {
+      "step": "undo x3",
+      "same": true,
+      "diverges": null,
+      "diff": "",
+      "shotSame": false,
+      "shotDiff": {
+        "pixels": 1,
+        "maxDelta": 1
+      },
+      "errorBefore": null,
+      "errorAfter": null
+    },
+    {
+      "step": "redo (cmd+shift+Z, cmd+Y)",
+      "same": true,
+      "diverges": null,
+      "diff": "",
+      "shotSame": false,
+      "shotDiff": {
+        "pixels": 1,
+        "maxDelta": 1
+      },
+      "errorBefore": null,
+      "errorAfter": null
+    },
+    {
+      "step": "properties: X/Y/W/H",
+      "same": true,
+      "diverges": null,
+      "diff": "",
+      "shotSame": false,
+      "shotDiff": {
+        "pixels": 1,
+        "maxDelta": 1
+      },
+      "errorBefore": null,
+      "errorAfter": null
+    },
+    {
+      "step": "properties: rotation",
+      "same": true,
+      "diverges": null,
+      "diff": "",
+      "shotSame": false,
+      "shotDiff": {
+        "pixels": 1,
+        "maxDelta": 1
+      },
+      "errorBefore": null,
+      "errorAfter": null
+    },
+    {
+      "step": "properties: fill + stroke (live then commit)",
+      "same": true,
+      "diverges": null,
+      "diff": "",
+      "shotSame": false,
+      "shotDiff": {
+        "pixels": 1,
+        "maxDelta": 1
+      },
+      "errorBefore": null,
+      "errorAfter": null
+    },
+    {
+      "step": "properties: multi-selection W",
+      "same": true,
+      "diverges": null,
+      "diff": "",
+      "shotSame": false,
+      "shotDiff": {
+        "pixels": 6545,
+        "maxDelta": 242
+      },
+      "errorBefore": null,
+      "errorAfter": null
+    },
+    {
+      "step": "properties panel: type X",
+      "same": true,
+      "diverges": null,
+      "diff": "",
+      "shotSame": false,
+      "shotDiff": {
+        "pixels": 6545,
+        "maxDelta": 242
+      },
+      "errorBefore": "skipped (no panels on this page)",
+      "errorAfter": "skipped (no panels on this page)"
+    },
+    {
+      "step": "layers panel: click, shift-click",
+      "same": true,
+      "diverges": null,
+      "diff": "",
+      "shotSame": false,
+      "shotDiff": {
+        "pixels": 6545,
+        "maxDelta": 242
+      },
+      "errorBefore": "skipped (no panels on this page)",
+      "errorAfter": "skipped (no panels on this page)"
+    },
+    {
+      "step": "zoom in/out, fit all, fit selection, 100%",
+      "same": true,
+      "diverges": null,
+      "diff": "",
+      "shotSame": false,
+      "shotDiff": {
+        "pixels": 49177,
+        "maxDelta": 250
+      },
+      "errorBefore": null,
+      "errorAfter": null
+    },
+    {
+      "step": "wheel pan, pinch zoom",
+      "same": true,
+      "diverges": null,
+      "diff": "",
+      "shotSame": false,
+      "shotDiff": {
+        "pixels": 70419,
+        "maxDelta": 255
+      },
+      "errorBefore": null,
+      "errorAfter": null
+    },
+    {
+      "step": "hand tool pan",
+      "same": true,
+      "diverges": null,
+      "diff": "",
+      "shotSame": false,
+      "shotDiff": {
+        "pixels": 70419,
+        "maxDelta": 255
+      },
+      "errorBefore": null,
+      "errorAfter": null
+    },
+    {
+      "step": "space + drag pan",
+      "same": true,
+      "diverges": null,
+      "diff": "",
+      "shotSame": false,
+      "shotDiff": {
+        "pixels": 70417,
+        "maxDelta": 255
+      },
+      "errorBefore": null,
+      "errorAfter": null
+    },
+    {
+      "step": "escape cancels a draw",
+      "same": true,
+      "diverges": null,
+      "diff": "",
+      "shotSame": false,
+      "shotDiff": {
+        "pixels": 47363,
+        "maxDelta": 245
+      },
+      "errorBefore": null,
+      "errorAfter": null
+    },
+    {
+      "step": "escape cancels a move drag",
+      "same": true,
+      "diverges": null,
+      "diff": "",
+      "shotSame": false,
+      "shotDiff": {
+        "pixels": 47363,
+        "maxDelta": 245
+      },
+      "errorBefore": null,
+      "errorAfter": null
+    },
+    {
+      "step": "generate 20K shapes",
+      "same": false,
+      "diverges": "generator seed: POC objects ever created vs doc live nodes",
+      "diff": "instance 17 field 0: 3 vs 1",
+      "shotSame": false,
+      "shotDiff": {
+        "pixels": 2049952,
+        "maxDelta": 255
+      },
+      "errorBefore": null,
+      "errorAfter": null
+    },
+    {
+      "step": "generate 3 pages",
+      "same": false,
+      "diverges": "doc website generator (merged strokes, Inter text)",
+      "diff": "live: 20825 vs 20592",
+      "shotSame": false,
+      "shotDiff": {
+        "pixels": 1449965,
+        "maxDelta": 244
+      },
+      "errorBefore": null,
+      "errorAfter": null
+    },
+    {
+      "step": "click text layer, select all, drag-all",
+      "same": false,
+      "diverges": "scene differs from here (generators)",
+      "diff": "live: 20825 vs 20592",
+      "shotSame": false,
+      "shotDiff": {
+        "pixels": 2639861,
+        "maxDelta": 255
+      },
+      "errorBefore": null,
+      "errorAfter": null
+    },
+    {
+      "step": "clear canvas",
+      "same": false,
+      "diverges": "E1 keeps the session undo history (the POC cleared its history)",
+      "diff": "canUndo: false vs true",
+      "shotSame": true,
+      "shotDiff": null,
+      "errorBefore": null,
+      "errorAfter": null
+    }
+  ]
+}

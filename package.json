@@ -1,0 +1,54 @@
+{
+  "name": "linora",
+  "private": true,
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "homepage": "https://pathikdevani.github.io/linora/",
+  "type": "module",
+  "engines": {
+    "node": ">=26.4.0"
+  },
+  "workspaces": [
+    "shared",
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w @linorahq/web --",
+    "dev:web": "npm run dev -w @linorahq/web --",
+    "dev:api": "node --env-file-if-exists=.env --watch apps/api/src/main.ts",
+    "dev:realtime": "node --env-file-if-exists=.env --watch apps/realtime/src/main.ts",
+    "dev:docworker": "node --env-file-if-exists=.env --watch apps/docworker/src/main.ts --mode=worker",
+    "dev:compactor": "node --env-file-if-exists=.env --watch apps/docworker/src/main.ts --mode=compactor",
+    "dev:mcp": "node --env-file-if-exists=.env apps/mcp/src/main.ts",
+    "preview": "npm run preview -w @linorahq/web --",
+    "typecheck": "tsc --noEmit -p . && npm run typecheck --workspaces --if-present",
+    "check": "npm run typecheck && node tools/check-deps.mjs && node tools/check-licenses.mjs && node packages/server-common/scripts/check-sql.mjs && node tools/gen-openapi.mjs --check && node tools/gen-third-party-notices.mjs --check",
+    "check:licenses": "node tools/check-licenses.mjs",
+    "build": "npm run build --workspaces --if-present && npm run build:server",
+    "build:server": "node deploy/build.mjs",
+    "start:api": "node --no-strip-types --env-file-if-exists=.env dist/apps/api/src/main.js",
+    "start:realtime": "node --no-strip-types --env-file-if-exists=.env dist/apps/realtime/src/main.js",
+    "start:docworker": "node --no-strip-types --env-file-if-exists=.env dist/apps/docworker/src/main.js --mode=worker",
+    "start:compactor": "node --no-strip-types --env-file-if-exists=.env dist/apps/docworker/src/main.js --mode=compactor",
+    "start:mcp": "node --no-strip-types --env-file-if-exists=.env dist/apps/mcp/src/main.js",
+    "test": "node --test 'tools/**/*.test.mjs' 'deploy/*.test.mjs' && npm test --workspaces --if-present",
+    "bench": "node tools/bench/run.ts --gate",
+    "db:up": "docker compose up -d --wait db",
+    "db:migrate": "node --env-file-if-exists=.env packages/server-common/src/migrate.ts",
+    "db:psql": "docker compose exec db psql -U linora -d linora",
+    "s3:up": "docker compose up -d --wait s3",
+    "prod:env": "node deploy/prod-env.mjs",
+    "prod:up": "node deploy/prod-up.mjs",
+    "prod:down": "docker compose -f docker-compose.prod.yml --env-file .env.prod down",
+    "prod:ps": "docker compose -f docker-compose.prod.yml --env-file .env.prod ps",
+    "prod:logs": "docker compose -f docker-compose.prod.yml --env-file .env.prod logs -f --tail 100",
+    "public:export": "node tools/public-export/export.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.6",
+    "playwright": "1.65.1",
+    "typescript": "7.0.2",
+    "vite": "8.3.4"
+  }
+}

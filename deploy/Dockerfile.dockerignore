@@ -1,0 +1,26 @@
+# Build context for deploy/Dockerfile (BuildKit reads <Dockerfile>.dockerignore next to the Dockerfile).
+# Only what the server build (tsconfig.build.json + deploy/build.mjs) and the web build (Vite) read.
+**/node_modules
+**/dist
+**/.vite
+**/coverage
+**/*.log
+**/.DS_Store
+.git
+.github
+.claude
+.data
+.playwright-mcp
+.env
+.env.*
+docs
+**/test
+**/bench
+tools/*
+!tools/check-deps.mjs
+deploy/*
+!deploy/build.mjs
+!deploy/healthcheck.mjs
+!deploy/nginx
+!deploy/postgres
+docker-compose*.yml

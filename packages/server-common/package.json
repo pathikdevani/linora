@@ -1,0 +1,19 @@
+{
+  "name": "@linorahq/server-common",
+  "private": true,
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "type": "module",
+  "description": "Server-tier shared code: env config, Postgres pool factory, migration runner, HMAC token sign/verify, JSON logger, metrics registry. Node only.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./testing": "./src/testing.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p .",
+    "test": "node --env-file-if-exists=../../.env --test 'test/*.test.ts'"
+  },
+  "dependencies": {
+    "postgres": "4.1.1"
+  }
+}

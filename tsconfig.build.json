@@ -1,0 +1,34 @@
+{
+  // Production build of the server tiers (ADR 0902): `npm run build:server` (deploy/build.mjs) runs this, then
+  // writes dist/ package.json files, assets and @linorahq links. Plain JS, so production Node never loads its
+  // type-stripping (~25 MB RSS per process and per worker thread).
+  // - Emit only: `npm run typecheck` checks every package with its own lib/types; noCheck skips a second pass
+  //   (isolatedModules + verbatimModuleSyntax make per-file emit exact).
+  // - ESNext target: no downlevelling, the same code Node runs from .ts today minus the types.
+  // - rootDir "." keeps the repo layout under dist/, so runtime paths relative to a module
+  //   (db/migrations, packages/doc/assets/fonts, Worker URLs) still resolve.
+  // - Packages that are only imported by name are pulled in through their src/ dirs; tests and benches are not.
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "noCheck": true,
+    "rewriteRelativeImportExtensions": true,
+    "target": "ESNext",
+    "lib": ["ESNext"],
+    "types": ["node"],
+    "rootDir": ".",
+    "outDir": "dist",
+    "removeComments": true,
+    "newLine": "lf"
+  },
+  "include": [
+    "shared/src",
+    "packages/doc/src",
+    "packages/sync-client/src",
+    "packages/server-common/src",
+    "apps/api/src",
+    "apps/realtime/src",
+    "apps/docworker/src",
+    "apps/mcp/src"
+  ]
+}

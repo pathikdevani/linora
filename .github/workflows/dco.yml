@@ -1,0 +1,52 @@
+# DCO (ADR 0027): every commit in a pull request must carry a Signed-off-by trailer whose email matches the
+# commit's author email (`git commit -s`). Same safety rules as ci.yml (ADR 0904): pull_request only, read-only
+# token, actions pinned by commit SHA, no secrets, no third-party actions. Only commit hashes are printed, never
+# commit text, so a crafted commit message cannot inject workflow commands into the log.
+name: DCO
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  dco:
+    name: dco
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Every commit is signed off by its author
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+          # Dependabot's sign-off email differs from its author email, so its commits are skipped.
+          EXEMPT: 49699333+dependabot[bot]@users.noreply.github.com
+        run: |
+          set -euo pipefail
+          missing=0
+          total=0
+          for c in $(git rev-list --no-merges "$BASE..$HEAD"); do
+            total=$((total + 1))
+            short=$(git rev-parse --short "$c")
+            email=$(git log -1 --format='%ae' "$c" | tr '[:upper:]' '[:lower:]')
+            signoffs=$(git log -1 --format='%(trailers:key=Signed-off-by,valueonly)' "$c" | tr '[:upper:]' '[:lower:]')
+            if [ "$email" = "$EXEMPT" ]; then
+              echo "$short: skipped (Dependabot)"
+            elif [[ "$signoffs" == *"<$email>"* ]]; then
+              echo "$short: signed off"
+            else
+              echo "$short: MISSING a Signed-off-by line with the author's email"
+              missing=$((missing + 1))
+            fi
+          done
+          if [ "$missing" -gt 0 ]; then
+            echo "::error::$missing of $total commits lack a matching Signed-off-by line."
+            echo "Fix: git rebase --signoff $BASE && git push --force-with-lease  (see CONTRIBUTING.md, DCO)"
+            exit 1
+          fi
+          echo "All $total commits are signed off."

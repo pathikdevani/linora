@@ -1,0 +1,46 @@
+# Manual perf bench (ADR 0904): the interleaved before/after gate from ADR 0015 on a GitHub runner.
+# Shared runners have no GPU (Chrome falls back to software WebGL) and noisy neighbours, so treat the result
+# as a coarse regression signal only. The gate of record runs on the reference machine (`npm run bench`).
+name: Bench (manual)
+
+on:
+  workflow_dispatch:
+    inputs:
+      before:
+        description: Git ref to compare the checked-out commit against
+        default: HEAD~1
+      scenes:
+        description: Comma-separated scenes (website, shapes)
+        default: website
+      runs:
+        description: Runs per tree (ABBA interleaved)
+        default: "5"
+
+permissions:
+  contents: read
+
+jobs:
+  bench:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # the gate builds the "before" ref from history
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 26.4.0
+          cache: npm
+      - run: npm ci
+      - name: Interleaved gate (system Chrome, headless)
+        env:
+          BEFORE: ${{ inputs.before }}
+          SCENES: ${{ inputs.scenes }}
+          RUNS: ${{ inputs.runs }}
+        run: node tools/bench/run.ts --gate --channel chrome --before "$BEFORE" --scenes "$SCENES" --runs "$RUNS" --out bench-gate.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: bench-gate
+          path: bench-gate.json
+          if-no-files-found: warn

@@ -1,0 +1,20 @@
+{
+  "name": "@linorahq/realtime",
+  "private": true,
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "type": "module",
+  "description": "Realtime tier: uWebSockets.js gateway threads + room-owner threads (ADR 0020).",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p .",
+    "test": "node --env-file-if-exists=../../.env --test --test-concurrency=1 --test-timeout=120000 'test/*.test.ts'",
+    "bench": "node --env-file-if-exists=../../.env bench/harness.ts"
+  },
+  "dependencies": {
+    "postgres": "4.1.1",
+    "uWebSockets.js": "https://github.com/uNetworking/uWebSockets.js/archive/refs/tags/v20.69.0.tar.gz"
+  }
+}

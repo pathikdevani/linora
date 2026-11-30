@@ -1,0 +1,1173 @@
+{
+  "schema": 2,
+  "kind": "memory",
+  "label": "EN2: deferred derivation, chunk insertion, TRANSFORM bake, f32 chunk metadata",
+  "date": "2026-11-28T07:24:06.563Z",
+  "git": {
+    "commit": "cd5e24f",
+    "dirtyFiles": 83
+  },
+  "tree": "working tree",
+  "machine": {
+    "cpu": "Apple M4 Pro",
+    "cores": 14,
+    "memGB": 48,
+    "os": "darwin 24.6.0",
+    "node": "v26.4.0",
+    "browser": "chrome 158.0.8127.89",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Pro, Unspecified Version)",
+    "load": "6.19 4.71 5.64"
+  },
+  "settings": {
+    "viewport": {
+      "width": 1600,
+      "height": 1000
+    },
+    "dpr": 2,
+    "headless": true,
+    "server": "vite build (unminified), static, COOP/COEP",
+    "readings": "min of 2, 10 s apart, GC before each"
+  },
+  "scenes": {
+    "website": {
+      "load": {
+        "wallMs": 150
+      },
+      "generation": {
+        "objects": 662190,
+        "prims": 11028450,
+        "genMs": 1409
+      },
+      "nodes": 662190,
+      "prims": 11028450,
+      "clientTotal": {
+        "bytes": 644732898,
+        "mb": 614.9,
+        "perNode": 973.64,
+        "perPrim": 58.46
+      },
+      "measureUserAgentSpecificMemory": {
+        "bytes": 120618946,
+        "mb": 115,
+        "perNode": 182.15,
+        "readings": [
+          120618946,
+          120638590
+        ],
+        "breakdown": [
+          {
+            "bytes": 68919915,
+            "types": "JavaScript",
+            "scope": "Window"
+          },
+          {
+            "bytes": 29144,
+            "types": "DOM",
+            "scope": ""
+          },
+          {
+            "bytes": 51200000,
+            "types": "Canvas",
+            "scope": "Window"
+          },
+          {
+            "bytes": 469887,
+            "types": "Shared",
+            "scope": ""
+          }
+        ]
+      },
+      "engine": {
+        "source": "engine.memoryReport()",
+        "capacity": {
+          "prims": 11028480,
+          "objects": 697037,
+          "chunks": 10770
+        },
+        "cpuBytes": 5580764,
+        "cpuPerNode": 8.43,
+        "cpuPerPrim": 0.51,
+        "gpuBytes": 524113952,
+        "gpuPerNode": 791.49,
+        "gpuPerPrim": 47.52,
+        "cpu": {
+          "primStart": {
+            "bytes": 2788148,
+            "mb": 2.66,
+            "perNode": 4.21,
+            "perPrim": 0.253
+          },
+          "scratch": {
+            "bytes": 1746954,
+            "mb": 1.67,
+            "perNode": 2.638,
+            "perPrim": 0.158
+          },
+          "chunkMeta": {
+            "bytes": 958530,
+            "mb": 0.91,
+            "perNode": 1.448,
+            "perPrim": 0.087
+          },
+          "selection": {
+            "bytes": 87132,
+            "mb": 0.08,
+            "perNode": 0.132,
+            "perPrim": 0.008
+          }
+        },
+        "gpu": {
+          "instances": {
+            "bytes": 441139200,
+            "mb": 420.7,
+            "perNode": 666.182,
+            "perPrim": 40
+          },
+          "instanceFlags": {
+            "bytes": 44113920,
+            "mb": 42.07,
+            "perNode": 66.618,
+            "perPrim": 4
+          },
+          "impostors": {
+            "bytes": 34464000,
+            "mb": 32.87,
+            "perNode": 52.045,
+            "perPrim": 3.125
+          },
+          "impostorFlags": {
+            "bytes": 3446400,
+            "mb": 3.29,
+            "perNode": 5.205,
+            "perPrim": 0.313
+          },
+          "atlas": {
+            "bytes": 950400,
+            "mb": 0.91,
+            "perNode": 1.435,
+            "perPrim": 0.086
+          },
+          "quad": {
+            "bytes": 32,
+            "mb": 0,
+            "perNode": 0,
+            "perPrim": 0
+          }
+        },
+        "names": {
+          "entries": 0,
+          "chars": 0
+        },
+        "reflectionMismatch": []
+      },
+      "doc": {
+        "bytes": 59133066,
+        "mb": 56.4,
+        "perNode": 89.3,
+        "byPart": {
+          "text": {
+            "bytes": 19400023,
+            "mb": 18.5,
+            "perNode": 29.297,
+            "perPrim": 1.759
+          },
+          "geometry": {
+            "bytes": 11152592,
+            "mb": 10.64,
+            "perNode": 16.842,
+            "perPrim": 1.011
+          },
+          "tree": {
+            "bytes": 8422044,
+            "mb": 8.03,
+            "perNode": 12.718,
+            "perPrim": 0.764
+          },
+          "idMap": {
+            "bytes": 5815288,
+            "mb": 5.55,
+            "perNode": 8.782,
+            "perPrim": 0.527
+          },
+          "keys": {
+            "bytes": 5576424,
+            "mb": 5.32,
+            "perNode": 8.421,
+            "perPrim": 0.506
+          },
+          "paint": {
+            "bytes": 4184510,
+            "mb": 3.99,
+            "perNode": 6.319,
+            "perPrim": 0.379
+          },
+          "recordIndex": {
+            "bytes": 2788148,
+            "mb": 2.66,
+            "perNode": 4.21,
+            "perPrim": 0.253
+          },
+          "points": {
+            "bytes": 697224,
+            "mb": 0.66,
+            "perNode": 1.053,
+            "perPrim": 0.063
+          },
+          "kindFlags": {
+            "bytes": 697037,
+            "mb": 0.66,
+            "perNode": 1.053,
+            "perPrim": 0.063
+          },
+          "names": {
+            "bytes": 310534,
+            "mb": 0.3,
+            "perNode": 0.469,
+            "perPrim": 0.028
+          },
+          "changes": {
+            "bytes": 89114,
+            "mb": 0.08,
+            "perNode": 0.135,
+            "perPrim": 0.008
+          },
+          "ext": {
+            "bytes": 128,
+            "mb": 0,
+            "perNode": 0,
+            "perPrim": 0
+          },
+          "rotation": {
+            "bytes": 0,
+            "mb": 0,
+            "perNode": 0,
+            "perPrim": 0
+          },
+          "opacity": {
+            "bytes": 0,
+            "mb": 0,
+            "perNode": 0,
+            "perPrim": 0
+          },
+          "tombstones": {
+            "bytes": 0,
+            "mb": 0,
+            "perNode": 0,
+            "perPrim": 0
+          }
+        }
+      },
+      "editor": {
+        "historyIdsBytes": 0,
+        "undoSteps": 0,
+        "historyIdsPerNode": 0
+      },
+      "heapSnapshot": {
+        "jsObjects": 47065,
+        "objects": 12088,
+        "strings": 24923,
+        "stringMB": 0.59,
+        "heapMB": 4.58,
+        "arrayBuffers": 149,
+        "arrayBufferMB": 62.45,
+        "byOwner": [
+          {
+            "owner": "Object.bytes|TextStore.arena",
+            "mb": 13.73,
+            "perNode": 21.738,
+            "buffers": 1
+          },
+          {
+            "owner": "Doc.keys",
+            "mb": 5.32,
+            "perNode": 8.421,
+            "buffers": 1
+          },
+          {
+            "owner": "Records.data",
+            "mb": 5,
+            "perNode": 7.919,
+            "buffers": 3
+          },
+          {
+            "owner": "(unreferenced or internal)",
+            "mb": 2.89,
+            "perNode": 4.571,
+            "buffers": 2
+          },
+          {
+            "owner": "Doc.aux",
+            "mb": 2.66,
+            "perNode": 4.21,
+            "buffers": 1
+          },
+          {
+            "owner": "Cols.h|Doc.h",
+            "mb": 2.66,
+            "perNode": 4.21,
+            "buffers": 1
+          },
+          {
+            "owner": "IdMap.counter",
+            "mb": 2.66,
+            "perNode": 4.21,
+            "buffers": 1
+          },
+          {
+            "owner": "RenderScene.primStart",
+            "mb": 2.66,
+            "perNode": 4.21,
+            "buffers": 1
+          },
+          {
+            "owner": "Cols.y|Doc.y",
+            "mb": 2.66,
+            "perNode": 4.21,
+            "buffers": 1
+          },
+          {
+            "owner": "Cols.w|Doc.w",
+            "mb": 2.66,
+            "perNode": 4.21,
+            "buffers": 1
+          },
+          {
+            "owner": "Cols.x|Doc.x",
+            "mb": 2.66,
+            "perNode": 4.21,
+            "buffers": 1
+          },
+          {
+            "owner": "Cols.prevSibling|Doc.prev",
+            "mb": 2.66,
+            "perNode": 4.21,
+            "buffers": 1
+          },
+          {
+            "owner": "Cols.nextSibling|Doc.next",
+            "mb": 2.66,
+            "perNode": 4.21,
+            "buffers": 1
+          },
+          {
+            "owner": "Cols.parent|Doc.parent",
+            "mb": 2.66,
+            "perNode": 4.21,
+            "buffers": 1
+          },
+          {
+            "owner": "Cols.strokeIdx|Doc.strokeIdx",
+            "mb": 1.33,
+            "perNode": 2.105,
+            "buffers": 1
+          },
+          {
+            "owner": "Cols.radiusIdx|Doc.radiusIdx",
+            "mb": 1.33,
+            "perNode": 2.105,
+            "buffers": 1
+          },
+          {
+            "owner": "Cols.fillIdx|Doc.fillIdx",
+            "mb": 1.33,
+            "perNode": 2.105,
+            "buffers": 1
+          },
+          {
+            "owner": "Emitter.sf32|Emitter.su32|Emitter.su8",
+            "mb": 1.25,
+            "perNode": 1.979,
+            "buffers": 1
+          },
+          {
+            "owner": "Object.data",
+            "mb": 0.91,
+            "perNode": 1.435,
+            "buffers": 1
+          },
+          {
+            "owner": "Cols.kindFlags|Doc.kindFlags",
+            "mb": 0.66,
+            "perNode": 1.053,
+            "buffers": 1
+          },
+          {
+            "owner": "Object.data|PointsStore.arena",
+            "mb": 0.49,
+            "perNode": 0.776,
+            "buffers": 1
+          },
+          {
+            "owner": "RenderScene.cBig",
+            "mb": 0.33,
+            "perNode": 0.52,
+            "buffers": 1
+          },
+          {
+            "owner": "Emitter.sflags|Emitter.sflags32",
+            "mb": 0.13,
+            "perNode": 0.198,
+            "buffers": 1
+          },
+          {
+            "owner": "Renderer.runs",
+            "mb": 0.12,
+            "perNode": 0.195,
+            "buffers": 1
+          },
+          {
+            "owner": "Emitter.simp|Emitter.simpF|Emitter.simpU8",
+            "mb": 0.1,
+            "perNode": 0.155,
+            "buffers": 1
+          },
+          {
+            "owner": "RenderScene.selBits",
+            "mb": 0.08,
+            "perNode": 0.132,
+            "buffers": 1
+          },
+          {
+            "owner": "Doc.createdBits",
+            "mb": 0.08,
+            "perNode": 0.132,
+            "buffers": 1
+          },
+          {
+            "owner": "RenderScene.cGroups",
+            "mb": 0.08,
+            "perNode": 0.13,
+            "buffers": 1
+          },
+          {
+            "owner": "RenderScene.cMaxY",
+            "mb": 0.04,
+            "perNode": 0.065,
+            "buffers": 1
+          },
+          {
+            "owner": "RenderScene.cMaxX",
+            "mb": 0.04,
+            "perNode": 0.065,
+            "buffers": 1
+          },
+          {
+            "owner": "(other)",
+            "mb": 0.62,
+            "perNode": 0.987,
+            "buffers": 116
+          }
+        ],
+        "byType": {
+          "synthetic": {
+            "count": 32,
+            "mb": 0
+          },
+          "native": {
+            "count": 18322,
+            "mb": 63.86
+          },
+          "string": {
+            "count": 24798,
+            "mb": 0.58
+          },
+          "object shape": {
+            "count": 5530,
+            "mb": 0.33
+          },
+          "code": {
+            "count": 20001,
+            "mb": 1.59
+          },
+          "array": {
+            "count": 405,
+            "mb": 0.33
+          },
+          "number": {
+            "count": 9990,
+            "mb": 0
+          },
+          "symbol": {
+            "count": 64,
+            "mb": 0
+          },
+          "object": {
+            "count": 5638,
+            "mb": 0.16
+          },
+          "closure": {
+            "count": 6043,
+            "mb": 0.17
+          },
+          "concatenated string": {
+            "count": 125,
+            "mb": 0
+          },
+          "regexp": {
+            "count": 2,
+            "mb": 0
+          }
+        },
+        "topConstructors": [
+          {
+            "name": "Object",
+            "count": 4436,
+            "kb": 120.1
+          },
+          {
+            "name": "Array",
+            "count": 171,
+            "kb": 2.7
+          },
+          {
+            "name": "ArrayBuffer",
+            "count": 148,
+            "kb": 7.4
+          },
+          {
+            "name": "Error",
+            "count": 54,
+            "kb": 1.4
+          },
+          {
+            "name": "TypedArray",
+            "count": 48,
+            "kb": 1.3
+          },
+          {
+            "name": "Int32Array",
+            "count": 46,
+            "kb": 2.7
+          },
+          {
+            "name": "Set",
+            "count": 28,
+            "kb": 0.5
+          },
+          {
+            "name": "Float32Array",
+            "count": 27,
+            "kb": 1.6
+          },
+          {
+            "name": "Uint32Array",
+            "count": 27,
+            "kb": 1.6
+          },
+          {
+            "name": "Map",
+            "count": 25,
+            "kb": 0.4
+          },
+          {
+            "name": "Uint8Array",
+            "count": 24,
+            "kb": 1.4
+          },
+          {
+            "name": "Float64Array",
+            "count": 22,
+            "kb": 1.3
+          },
+          {
+            "name": "CSSParserToken",
+            "count": 21,
+            "kb": 0.2
+          },
+          {
+            "name": "Uint16Array",
+            "count": 9,
+            "kb": 0.5
+          },
+          {
+            "name": "Promise",
+            "count": 8,
+            "kb": 0.2
+          }
+        ]
+      },
+      "trendOnly": {
+        "performanceMemory": {
+          "usedJSHeapSize": 69887382,
+          "totalJSHeapSize": 70581222
+        },
+        "cdpHeapUsageMB": {
+          "usedSize": 3.7,
+          "totalSize": 4.6,
+          "embedderHeapUsedSize": 0.7,
+          "backingStorageSize": 63
+        }
+      }
+    },
+    "shapes": {
+      "load": {
+        "wallMs": 149
+      },
+      "generation": {
+        "objects": 5000000,
+        "prims": 5000000,
+        "genMs": 3135
+      },
+      "nodes": 5000000,
+      "prims": 5000000,
+      "clientTotal": {
+        "bytes": 634968250,
+        "mb": 605.6,
+        "perNode": 126.99,
+        "perPrim": 126.99
+      },
+      "measureUserAgentSpecificMemory": {
+        "bytes": 396821210,
+        "mb": 378.4,
+        "perNode": 79.36,
+        "readings": [
+          396821210,
+          396841554
+        ],
+        "breakdown": [
+          {
+            "bytes": 29048,
+            "types": "DOM",
+            "scope": ""
+          },
+          {
+            "bytes": 51200000,
+            "types": "Canvas",
+            "scope": "Window"
+          },
+          {
+            "bytes": 407435,
+            "types": "Shared",
+            "scope": ""
+          },
+          {
+            "bytes": 345184727,
+            "types": "JavaScript",
+            "scope": "Window"
+          }
+        ]
+      },
+      "engine": {
+        "source": "engine.memoryReport()",
+        "capacity": {
+          "prims": 5000192,
+          "objects": 5684425,
+          "chunks": 4883
+        },
+        "cpuBytes": 25553266,
+        "cpuPerNode": 5.11,
+        "cpuPerPrim": 5.11,
+        "gpuBytes": 238147040,
+        "gpuPerNode": 47.63,
+        "gpuPerPrim": 47.63,
+        "cpu": {
+          "primStart": {
+            "bytes": 22737700,
+            "mb": 21.68,
+            "perNode": 4.548,
+            "perPrim": 4.548
+          },
+          "scratch": {
+            "bytes": 1670423,
+            "mb": 1.59,
+            "perNode": 0.334,
+            "perPrim": 0.334
+          },
+          "selection": {
+            "bytes": 710556,
+            "mb": 0.68,
+            "perNode": 0.142,
+            "perPrim": 0.142
+          },
+          "chunkMeta": {
+            "bytes": 434587,
+            "mb": 0.41,
+            "perNode": 0.087,
+            "perPrim": 0.087
+          }
+        },
+        "gpu": {
+          "instances": {
+            "bytes": 200007680,
+            "mb": 190.74,
+            "perNode": 40.002,
+            "perPrim": 40.002
+          },
+          "instanceFlags": {
+            "bytes": 20000768,
+            "mb": 19.07,
+            "perNode": 4,
+            "perPrim": 4
+          },
+          "impostors": {
+            "bytes": 15625600,
+            "mb": 14.9,
+            "perNode": 3.125,
+            "perPrim": 3.125
+          },
+          "impostorFlags": {
+            "bytes": 1562560,
+            "mb": 1.49,
+            "perNode": 0.313,
+            "perPrim": 0.313
+          },
+          "atlas": {
+            "bytes": 950400,
+            "mb": 0.91,
+            "perNode": 0.19,
+            "perPrim": 0.19
+          },
+          "quad": {
+            "bytes": 32,
+            "mb": 0,
+            "perNode": 0,
+            "perPrim": 0
+          }
+        },
+        "names": {
+          "entries": 0,
+          "chars": 0
+        },
+        "reflectionMismatch": []
+      },
+      "doc": {
+        "bytes": 312828753,
+        "mb": 298.3,
+        "perNode": 62.57,
+        "byPart": {
+          "geometry": {
+            "bytes": 90950800,
+            "mb": 86.74,
+            "perNode": 18.19,
+            "perPrim": 18.19
+          },
+          "tree": {
+            "bytes": 68213112,
+            "mb": 65.05,
+            "perNode": 13.643,
+            "perPrim": 13.643
+          },
+          "keys": {
+            "bytes": 45475528,
+            "mb": 43.37,
+            "perNode": 9.095,
+            "perPrim": 9.095
+          },
+          "idMap": {
+            "bytes": 44943904,
+            "mb": 42.86,
+            "perNode": 8.989,
+            "perPrim": 8.989
+          },
+          "paint": {
+            "bytes": 34109378,
+            "mb": 32.53,
+            "perNode": 6.822,
+            "perPrim": 6.822
+          },
+          "rotation": {
+            "bytes": 22737700,
+            "mb": 21.68,
+            "perNode": 4.548,
+            "perPrim": 4.548
+          },
+          "kindFlags": {
+            "bytes": 5684425,
+            "mb": 5.42,
+            "perNode": 1.137,
+            "perPrim": 1.137
+          },
+          "changes": {
+            "bytes": 712538,
+            "mb": 0.68,
+            "perNode": 0.143,
+            "perPrim": 0.143
+          },
+          "text": {
+            "bytes": 816,
+            "mb": 0,
+            "perNode": 0,
+            "perPrim": 0
+          },
+          "points": {
+            "bytes": 288,
+            "mb": 0,
+            "perNode": 0,
+            "perPrim": 0
+          },
+          "names": {
+            "bytes": 136,
+            "mb": 0,
+            "perNode": 0,
+            "perPrim": 0
+          },
+          "ext": {
+            "bytes": 128,
+            "mb": 0,
+            "perNode": 0,
+            "perPrim": 0
+          },
+          "opacity": {
+            "bytes": 0,
+            "mb": 0,
+            "perNode": 0,
+            "perPrim": 0
+          },
+          "recordIndex": {
+            "bytes": 0,
+            "mb": 0,
+            "perNode": 0,
+            "perPrim": 0
+          },
+          "tombstones": {
+            "bytes": 0,
+            "mb": 0,
+            "perNode": 0,
+            "perPrim": 0
+          }
+        }
+      },
+      "editor": {
+        "historyIdsBytes": 0,
+        "undoSteps": 0,
+        "historyIdsPerNode": 0
+      },
+      "heapSnapshot": {
+        "jsObjects": 30956,
+        "objects": 7992,
+        "strings": 16565,
+        "stringMB": 0.48,
+        "heapMB": 3.77,
+        "arrayBuffers": 152,
+        "arrayBufferMB": 326.63,
+        "byOwner": [
+          {
+            "owner": "Doc.keys",
+            "mb": 43.37,
+            "perNode": 9.095,
+            "buffers": 1
+          },
+          {
+            "owner": "Cols.parent|Doc.parent",
+            "mb": 21.68,
+            "perNode": 4.548,
+            "buffers": 1
+          },
+          {
+            "owner": "IdMap.counter",
+            "mb": 21.68,
+            "perNode": 4.548,
+            "buffers": 1
+          },
+          {
+            "owner": "Cols.w|Doc.w",
+            "mb": 21.68,
+            "perNode": 4.548,
+            "buffers": 1
+          },
+          {
+            "owner": "Cols.rotation|Doc.rotation",
+            "mb": 21.68,
+            "perNode": 4.548,
+            "buffers": 1
+          },
+          {
+            "owner": "Cols.h|Doc.h",
+            "mb": 21.68,
+            "perNode": 4.548,
+            "buffers": 1
+          },
+          {
+            "owner": "Cols.y|Doc.y",
+            "mb": 21.68,
+            "perNode": 4.548,
+            "buffers": 1
+          },
+          {
+            "owner": "RenderScene.primStart",
+            "mb": 21.68,
+            "perNode": 4.548,
+            "buffers": 1
+          },
+          {
+            "owner": "Cols.x|Doc.x",
+            "mb": 21.68,
+            "perNode": 4.548,
+            "buffers": 1
+          },
+          {
+            "owner": "Cols.nextSibling|Doc.next",
+            "mb": 21.68,
+            "perNode": 4.548,
+            "buffers": 1
+          },
+          {
+            "owner": "Cols.prevSibling|Doc.prev",
+            "mb": 21.68,
+            "perNode": 4.548,
+            "buffers": 1
+          },
+          {
+            "owner": "(unreferenced or internal)",
+            "mb": 21.18,
+            "perNode": 4.441,
+            "buffers": 2
+          },
+          {
+            "owner": "Cols.radiusIdx|Doc.radiusIdx",
+            "mb": 10.84,
+            "perNode": 2.274,
+            "buffers": 1
+          },
+          {
+            "owner": "Cols.strokeIdx|Doc.strokeIdx",
+            "mb": 10.84,
+            "perNode": 2.274,
+            "buffers": 1
+          },
+          {
+            "owner": "Cols.fillIdx|Doc.fillIdx",
+            "mb": 10.84,
+            "perNode": 2.274,
+            "buffers": 1
+          },
+          {
+            "owner": "Cols.kindFlags|Doc.kindFlags",
+            "mb": 5.42,
+            "perNode": 1.137,
+            "buffers": 1
+          },
+          {
+            "owner": "Cursor.buf",
+            "mb": 1.6,
+            "perNode": 0.336,
+            "buffers": 1
+          },
+          {
+            "owner": "Emitter.sf32|Emitter.su32|Emitter.su8",
+            "mb": 1.25,
+            "perNode": 0.262,
+            "buffers": 1
+          },
+          {
+            "owner": "Object.data",
+            "mb": 0.91,
+            "perNode": 0.19,
+            "buffers": 2
+          },
+          {
+            "owner": "RenderScene.selBits",
+            "mb": 0.68,
+            "perNode": 0.142,
+            "buffers": 1
+          },
+          {
+            "owner": "Doc.createdBits",
+            "mb": 0.68,
+            "perNode": 0.142,
+            "buffers": 1
+          },
+          {
+            "owner": "Object.parentId",
+            "mb": 0.38,
+            "perNode": 0.08,
+            "buffers": 1
+          },
+          {
+            "owner": "Object.ids",
+            "mb": 0.38,
+            "perNode": 0.08,
+            "buffers": 1
+          },
+          {
+            "owner": "Object.keyStart",
+            "mb": 0.19,
+            "perNode": 0.04,
+            "buffers": 1
+          },
+          {
+            "owner": "Object.keyLen",
+            "mb": 0.19,
+            "perNode": 0.04,
+            "buffers": 1
+          },
+          {
+            "owner": "Object.parentRef",
+            "mb": 0.19,
+            "perNode": 0.04,
+            "buffers": 1
+          },
+          {
+            "owner": "RenderScene.cBig",
+            "mb": 0.15,
+            "perNode": 0.031,
+            "buffers": 1
+          },
+          {
+            "owner": "Emitter.sflags|Emitter.sflags32",
+            "mb": 0.13,
+            "perNode": 0.026,
+            "buffers": 1
+          },
+          {
+            "owner": "Emitter.simp|Emitter.simpF|Emitter.simpU8",
+            "mb": 0.1,
+            "perNode": 0.02,
+            "buffers": 1
+          },
+          {
+            "owner": "Renderer.runs",
+            "mb": 0.06,
+            "perNode": 0.012,
+            "buffers": 1
+          },
+          {
+            "owner": "(other)",
+            "mb": 0.41,
+            "perNode": 0.087,
+            "buffers": 120
+          }
+        ],
+        "byType": {
+          "synthetic": {
+            "count": 32,
+            "mb": 0
+          },
+          "native": {
+            "count": 17872,
+            "mb": 327.99
+          },
+          "string": {
+            "count": 16441,
+            "mb": 0.48
+          },
+          "object shape": {
+            "count": 5452,
+            "mb": 0.33
+          },
+          "code": {
+            "count": 17922,
+            "mb": 1.21
+          },
+          "array": {
+            "count": 405,
+            "mb": 0.17
+          },
+          "number": {
+            "count": 6335,
+            "mb": 0
+          },
+          "symbol": {
+            "count": 64,
+            "mb": 0
+          },
+          "closure": {
+            "count": 6042,
+            "mb": 0.17
+          },
+          "object": {
+            "count": 1543,
+            "mb": 0.05
+          },
+          "concatenated string": {
+            "count": 124,
+            "mb": 0
+          },
+          "regexp": {
+            "count": 2,
+            "mb": 0
+          }
+        },
+        "topConstructors": [
+          {
+            "name": "Object",
+            "count": 358,
+            "kb": 9.2
+          },
+          {
+            "name": "Array",
+            "count": 151,
+            "kb": 2.4
+          },
+          {
+            "name": "ArrayBuffer",
+            "count": 151,
+            "kb": 7.6
+          },
+          {
+            "name": "Error",
+            "count": 54,
+            "kb": 1.4
+          },
+          {
+            "name": "TypedArray",
+            "count": 48,
+            "kb": 1.3
+          },
+          {
+            "name": "Int32Array",
+            "count": 45,
+            "kb": 2.6
+          },
+          {
+            "name": "Float32Array",
+            "count": 29,
+            "kb": 1.7
+          },
+          {
+            "name": "Set",
+            "count": 28,
+            "kb": 0.5
+          },
+          {
+            "name": "Uint32Array",
+            "count": 27,
+            "kb": 1.6
+          },
+          {
+            "name": "Uint8Array",
+            "count": 26,
+            "kb": 1.5
+          },
+          {
+            "name": "Map",
+            "count": 25,
+            "kb": 0.4
+          },
+          {
+            "name": "Float64Array",
+            "count": 22,
+            "kb": 1.3
+          },
+          {
+            "name": "CSSParserToken",
+            "count": 21,
+            "kb": 0.2
+          },
+          {
+            "name": "Uint16Array",
+            "count": 9,
+            "kb": 0.5
+          },
+          {
+            "name": "Promise",
+            "count": 8,
+            "kb": 0.2
+          }
+        ]
+      },
+      "trendOnly": {
+        "performanceMemory": {
+          "usedJSHeapSize": 346089374,
+          "totalJSHeapSize": 346621794
+        },
+        "cdpHeapUsageMB": {
+          "usedSize": 2.9,
+          "totalSize": 3.6,
+          "embedderHeapUsedSize": 0.5,
+          "backingStorageSize": 327.1
+        }
+      }
+    }
+  }
+}

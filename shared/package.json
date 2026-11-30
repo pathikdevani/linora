@@ -1,0 +1,15 @@
+{
+  "name": "@linorahq/shared",
+  "private": true,
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "type": "module",
+  "description": "Cross-runtime contracts: ids, node kinds, property ids, ops, wire codec, presence, REST DTOs, MCP schemas, doc/session interfaces. No DOM, no Node APIs.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p . && tsc --noEmit -p test",
+    "test": "node --test 'test/*.test.ts'"
+  }
+}

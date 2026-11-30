@@ -1,0 +1,19 @@
+{
+  "name": "@linorahq/api",
+  "private": true,
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "type": "module",
+  "description": "Public REST API /v1 (stateless node:http service).",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p .",
+    "test": "node --env-file-if-exists=../../.env --test --test-concurrency=1 'test/*.test.ts'",
+    "bench": "node --env-file-if-exists=../../.env bench/load.ts"
+  },
+  "dependencies": {
+    "postgres": "4.1.1"
+  }
+}

@@ -1,0 +1,1767 @@
+{
+  "date": "2026-11-27T16:19:38.956Z",
+  "before": "c162f48 (c162f48)",
+  "after": "working tree",
+  "rows": [
+    {
+      "step": "draw rect",
+      "same": true,
+      "shotSame": true,
+      "shotDiff": null,
+      "before": {
+        "hash": "82910408",
+        "objects": 1,
+        "prims": 1,
+        "live": 1,
+        "selected": 1,
+        "names": 0,
+        "cam": [
+          -548,
+          -500,
+          1
+        ],
+        "tool": "move",
+        "undo": 1,
+        "redo": 0
+      },
+      "after": {
+        "hash": "82910408",
+        "objects": 1,
+        "prims": 1,
+        "live": 1,
+        "selected": 1,
+        "names": 0,
+        "cam": [
+          -548,
+          -500,
+          1
+        ],
+        "tool": "move",
+        "undo": 1,
+        "redo": 0
+      },
+      "errorBefore": null,
+      "errorAfter": null
+    },
+    {
+      "step": "draw ellipse (shift = circle)",
+      "same": true,
+      "shotSame": true,
+      "shotDiff": null,
+      "before": {
+        "hash": "65789cd5",
+        "objects": 2,
+        "prims": 2,
+        "live": 2,
+        "selected": 1,
+        "names": 0,
+        "cam": [
+          -548,
+          -500,
+          1
+        ],
+        "tool": "move",
+        "undo": 2,
+        "redo": 0
+      },
+      "after": {
+        "hash": "65789cd5",
+        "objects": 2,
+        "prims": 2,
+        "live": 2,
+        "selected": 1,
+        "names": 0,
+        "cam": [
+          -548,
+          -500,
+          1
+        ],
+        "tool": "move",
+        "undo": 2,
+        "redo": 0
+      },
+      "errorBefore": null,
+      "errorAfter": null
+    },
+    {
+      "step": "draw line (shift = 45°)",
+      "same": true,
+      "shotSame": true,
+      "shotDiff": null,
+      "before": {
+        "hash": "b1a70865",
+        "objects": 3,
+        "prims": 3,
+        "live": 3,
+        "selected": 1,
+        "names": 0,
+        "cam": [
+          -548,
+          -500,
+          1
+        ],
+        "tool": "move",
+        "undo": 3,
+        "redo": 0
+      },
+      "after": {
+        "hash": "b1a70865",
+        "objects": 3,
+        "prims": 3,
+        "live": 3,
+        "selected": 1,
+        "names": 0,
+        "cam": [
+          -548,
+          -500,
+          1
+        ],
+        "tool": "move",
+        "undo": 3,
+        "redo": 0
+      },
+      "errorBefore": null,
+      "errorAfter": null
+    },
+    {
+      "step": "draw arrow (alt = from center)",
+      "same": true,
+      "shotSame": true,
+      "shotDiff": null,
+      "before": {
+        "hash": "7e958542",
+        "objects": 4,
+        "prims": 4,
+        "live": 4,
+        "selected": 1,
+        "names": 0,
+        "cam": [
+          -548,
+          -500,
+          1
+        ],
+        "tool": "move",
+        "undo": 4,
+        "redo": 0
+      },
+      "after": {
+        "hash": "7e958542",
+        "objects": 4,
+        "prims": 4,
+        "live": 4,
+        "selected": 1,
+        "names": 0,
+        "cam": [
+          -548,
+          -500,
+          1
+        ],
+        "tool": "move",
+        "undo": 4,
+        "redo": 0
+      },
+      "errorBefore": null,
+      "errorAfter": null
+    },
+    {
+      "step": "draw polygon",
+      "same": true,
+      "shotSame": true,
+      "shotDiff": null,
+      "before": {
+        "hash": "aa4a1498",
+        "objects": 5,
+        "prims": 5,
+        "live": 5,
+        "selected": 1,
+        "names": 0,
+        "cam": [
+          -548,
+          -500,
+          1
+        ],
+        "tool": "move",
+        "undo": 5,
+        "redo": 0
+      },
+      "after": {
+        "hash": "aa4a1498",
+        "objects": 5,
+        "prims": 5,
+        "live": 5,
+        "selected": 1,
+        "names": 0,
+        "cam": [
+          -548,
+          -500,
+          1
+        ],
+        "tool": "move",
+        "undo": 5,
+        "redo": 0
+      },
+      "errorBefore": null,
+      "errorAfter": null
+    },
+    {
+      "step": "draw star",
+      "same": true,
+      "shotSame": true,
+      "shotDiff": null,
+      "before": {
+        "hash": "46eaffc1",
+        "objects": 6,
+        "prims": 6,
+        "live": 6,
+        "selected": 1,
+        "names": 0,
+        "cam": [
+          -548,
+          -500,
+          1
+        ],
+        "tool": "move",
+        "undo": 6,
+        "redo": 0
+      },
+      "after": {
+        "hash": "46eaffc1",
+        "objects": 6,
+        "prims": 6,
+        "live": 6,
+        "selected": 1,
+        "names": 0,
+        "cam": [
+          -548,
+          -500,
+          1
+        ],
+        "tool": "move",
+        "undo": 6,
+        "redo": 0
+      },
+      "errorBefore": null,
+      "errorAfter": null
+    },
+    {
+      "step": "click = 100x100 rect",
+      "same": true,
+      "shotSame": true,
+      "shotDiff": null,
+      "before": {
+        "hash": "979a0b81",
+        "objects": 7,
+        "prims": 7,
+        "live": 7,
+        "selected": 1,
+        "names": 0,
+        "cam": [
+          -548,
+          -500,
+          1
+        ],
+        "tool": "move",
+        "undo": 7,
+        "redo": 0
+      },
+      "after": {
+        "hash": "979a0b81",
+        "objects": 7,
+        "prims": 7,
+        "live": 7,
+        "selected": 1,
+        "names": 0,
+        "cam": [
+          -548,
+          -500,
+          1
+        ],
+        "tool": "move",
+        "undo": 7,
+        "redo": 0
+      },
+      "errorBefore": null,
+      "errorAfter": null
+    },
+    {
+      "step": "pencil stroke",
+      "same": true,
+      "shotSame": true,
+      "shotDiff": null,
+      "before": {
+        "hash": "d423b5e4",
+        "objects": 8,
+        "prims": 13,
+        "live": 8,
+        "selected": 0,
+        "names": 0,
+        "cam": [
+          -548,
+          -500,
+          1
+        ],
+        "tool": "pencil",
+        "undo": 8,
+        "redo": 0
+      },
+      "after": {
+        "hash": "d423b5e4",
+        "objects": 8,
+        "prims": 13,
+        "live": 8,
+        "selected": 0,
+        "names": 0,
+        "cam": [
+          -548,
+          -500,
+          1
+        ],
+        "tool": "pencil",
+        "undo": 8,
+        "redo": 0
+      },
+      "errorBefore": null,
+      "errorAfter": null
+    },
+    {
+      "step": "select by click",
+      "same": true,
+      "shotSame": true,
+      "shotDiff": null,
+      "before": {
+        "hash": "49c1ffa2",
+        "objects": 8,
+        "prims": 13,
+        "live": 8,
+        "selected": 1,
+        "names": 0,
+        "cam": [
+          -548,
+          -500,
+          1
+        ],
+        "tool": "move",
+        "undo": 8,
+        "redo": 0
+      },
+      "after": {
+        "hash": "49c1ffa2",
+        "objects": 8,
+        "prims": 13,
+        "live": 8,
+        "selected": 1,
+        "names": 0,
+        "cam": [
+          -548,
+          -500,
+          1
+        ],
+        "tool": "move",
+        "undo": 8,
+        "redo": 0
+      },
+      "errorBefore": null,
+      "errorAfter": null
+    },
+    {
+      "step": "move drag",
+      "same": true,
+      "shotSame": true,
+      "shotDiff": null,
+      "before": {
+        "hash": "1de37fa2",
+        "objects": 8,
+        "prims": 13,
+        "live": 8,
+        "selected": 1,
+        "names": 0,
+        "cam": [
+          -548,
+          -500,
+          1
+        ],
+        "tool": "move",
+        "undo": 9,
+        "redo": 0
+      },
+      "after": {
+        "hash": "1de37fa2",
+        "objects": 8,
+        "prims": 13,
+        "live": 8,
+        "selected": 1,
+        "names": 0,
+        "cam": [
+          -548,
+          -500,
+          1
+        ],
+        "tool": "move",
+        "undo": 9,
+        "redo": 0
+      },
+      "errorBefore": null,
+      "errorAfter": null
+    },
+    {
+      "step": "shift-click adds",
+      "same": true,
+      "shotSame": true,
+      "shotDiff": null,
+      "before": {
+        "hash": "ce1740d7",
+        "objects": 8,
+        "prims": 13,
+        "live": 8,
+        "selected": 2,
+        "names": 0,
+        "cam": [
+          -548,
+          -500,
+          1
+        ],
+        "tool": "move",
+        "undo": 9,
+        "redo": 0
+      },
+      "after": {
+        "hash": "ce1740d7",
+        "objects": 8,
+        "prims": 13,
+        "live": 8,
+        "selected": 2,
+        "names": 0,
+        "cam": [
+          -548,
+          -500,
+          1
+        ],
+        "tool": "move",
+        "undo": 9,
+        "redo": 0
+      },
+      "errorBefore": null,
+      "errorAfter": null
+    },
+    {
+      "step": "alt-drag duplicates",
+      "same": true,
+      "shotSame": true,
+      "shotDiff": null,
+      "before": {
+        "hash": "1c55a892",
+        "objects": 10,
+        "prims": 15,
+        "live": 10,
+        "selected": 2,
+        "names": 0,
+        "cam": [
+          -548,
+          -500,
+          1
+        ],
+        "tool": "move",
+        "undo": 10,
+        "redo": 0
+      },
+      "after": {
+        "hash": "1c55a892",
+        "objects": 10,
+        "prims": 15,
+        "live": 10,
+        "selected": 2,
+        "names": 0,
+        "cam": [
+          -548,
+          -500,
+          1
+        ],
+        "tool": "move",
+        "undo": 10,
+        "redo": 0
+      },
+      "errorBefore": null,
+      "errorAfter": null
+    },
+    {
+      "step": "resize corner",
+      "same": true,
+      "shotSame": true,
+      "shotDiff": null,
+      "before": {
+        "hash": "40a0917c",
+        "objects": 10,
+        "prims": 15,
+        "live": 10,
+        "selected": 2,
+        "names": 0,
+        "cam": [
+          -548,
+          -500,
+          1
+        ],
+        "tool": "move",
+        "undo": 11,
+        "redo": 0
+      },
+      "after": {
+        "hash": "40a0917c",
+        "objects": 10,
+        "prims": 15,
+        "live": 10,
+        "selected": 2,
+        "names": 0,
+        "cam": [
+          -548,
+          -500,
+          1
+        ],
+        "tool": "move",
+        "undo": 11,
+        "redo": 0
+      },
+      "errorBefore": null,
+      "errorAfter": null
+    },
+    {
+      "step": "resize edge (shift = keep ratio)",
+      "same": true,
+      "shotSame": true,
+      "shotDiff": null,
+      "before": {
+        "hash": "4234c106",
+        "objects": 10,
+        "prims": 15,
+        "live": 10,
+        "selected": 2,
+        "names": 0,
+        "cam": [
+          -548,
+          -500,
+          1
+        ],
+        "tool": "move",
+        "undo": 12,
+        "redo": 0
+      },
+      "after": {
+        "hash": "4234c106",
+        "objects": 10,
+        "prims": 15,
+        "live": 10,
+        "selected": 2,
+        "names": 0,
+        "cam": [
+          -548,
+          -500,
+          1
+        ],
+        "tool": "move",
+        "undo": 12,
+        "redo": 0
+      },
+      "errorBefore": null,
+      "errorAfter": null
+    },
+    {
+      "step": "resize corner (alt = from center)",
+      "same": true,
+      "shotSame": true,
+      "shotDiff": null,
+      "before": {
+        "hash": "cf440427",
+        "objects": 10,
+        "prims": 15,
+        "live": 10,
+        "selected": 2,
+        "names": 0,
+        "cam": [
+          -548,
+          -500,
+          1
+        ],
+        "tool": "move",
+        "undo": 13,
+        "redo": 0
+      },
+      "after": {
+        "hash": "cf440427",
+        "objects": 10,
+        "prims": 15,
+        "live": 10,
+        "selected": 2,
+        "names": 0,
+        "cam": [
+          -548,
+          -500,
+          1
+        ],
+        "tool": "move",
+        "undo": 13,
+        "redo": 0
+      },
+      "errorBefore": null,
+      "errorAfter": null
+    },
+    {
+      "step": "line endpoint drag",
+      "same": true,
+      "shotSame": true,
+      "shotDiff": null,
+      "before": {
+        "hash": "9aa0427",
+        "objects": 10,
+        "prims": 15,
+        "live": 10,
+        "selected": 2,
+        "names": 0,
+        "cam": [
+          -548,
+          -500,
+          1
+        ],
+        "tool": "move",
+        "undo": 14,
+        "redo": 0
+      },
+      "after": {
+        "hash": "9aa0427",
+        "objects": 10,
+        "prims": 15,
+        "live": 10,
+        "selected": 2,
+        "names": 0,
+        "cam": [
+          -548,
+          -500,
+          1
+        ],
+        "tool": "move",
+        "undo": 14,
+        "redo": 0
+      },
+      "errorBefore": null,
+      "errorAfter": null
+    },
+    {
+      "step": "nudge (arrow, shift+arrow)",
+      "same": true,
+      "shotSame": true,
+      "shotDiff": null,
+      "before": {
+        "hash": "695da1ee",
+        "objects": 10,
+        "prims": 15,
+        "live": 10,
+        "selected": 1,
+        "names": 0,
+        "cam": [
+          -548,
+          -500,
+          1
+        ],
+        "tool": "move",
+        "undo": 16,
+        "redo": 0
+      },
+      "after": {
+        "hash": "695da1ee",
+        "objects": 10,
+        "prims": 15,
+        "live": 10,
+        "selected": 1,
+        "names": 0,
+        "cam": [
+          -548,
+          -500,
+          1
+        ],
+        "tool": "move",
+        "undo": 16,
+        "redo": 0
+      },
+      "errorBefore": null,
+      "errorAfter": null
+    },
+    {
+      "step": "duplicate (cmd+D)",
+      "same": true,
+      "shotSame": true,
+      "shotDiff": null,
+      "before": {
+        "hash": "2d567a68",
+        "objects": 11,
+        "prims": 16,
+        "live": 11,
+        "selected": 1,
+        "names": 0,
+        "cam": [
+          -548,
+          -500,
+          1
+        ],
+        "tool": "move",
+        "undo": 17,
+        "redo": 0
+      },
+      "after": {
+        "hash": "2d567a68",
+        "objects": 11,
+        "prims": 16,
+        "live": 11,
+        "selected": 1,
+        "names": 0,
+        "cam": [
+          -548,
+          -500,
+          1
+        ],
+        "tool": "move",
+        "undo": 17,
+        "redo": 0
+      },
+      "errorBefore": null,
+      "errorAfter": null
+    },
+    {
+      "step": "copy, paste twice",
+      "same": true,
+      "shotSame": true,
+      "shotDiff": null,
+      "before": {
+        "hash": "efe586b3",
+        "objects": 13,
+        "prims": 18,
+        "live": 13,
+        "selected": 1,
+        "names": 0,
+        "cam": [
+          -548,
+          -500,
+          1
+        ],
+        "tool": "move",
+        "undo": 19,
+        "redo": 0
+      },
+      "after": {
+        "hash": "efe586b3",
+        "objects": 13,
+        "prims": 18,
+        "live": 13,
+        "selected": 1,
+        "names": 0,
+        "cam": [
+          -548,
+          -500,
+          1
+        ],
+        "tool": "move",
+        "undo": 19,
+        "redo": 0
+      },
+      "errorBefore": null,
+      "errorAfter": null
+    },
+    {
+      "step": "cut",
+      "same": true,
+      "shotSame": true,
+      "shotDiff": null,
+      "before": {
+        "hash": "aabccfac",
+        "objects": 13,
+        "prims": 18,
+        "live": 12,
+        "selected": 0,
+        "names": 0,
+        "cam": [
+          -548,
+          -500,
+          1
+        ],
+        "tool": "move",
+        "undo": 20,
+        "redo": 0
+      },
+      "after": {
+        "hash": "aabccfac",
+        "objects": 13,
+        "prims": 18,
+        "live": 12,
+        "selected": 0,
+        "names": 0,
+        "cam": [
+          -548,
+          -500,
+          1
+        ],
+        "tool": "move",
+        "undo": 20,
+        "redo": 0
+      },
+      "errorBefore": null,
+      "errorAfter": null
+    },
+    {
+      "step": "bring forward / to back",
+      "same": true,
+      "shotSame": true,
+      "shotDiff": null,
+      "before": {
+        "hash": "f5a59db3",
+        "objects": 13,
+        "prims": 18,
+        "live": 12,
+        "selected": 1,
+        "names": 0,
+        "cam": [
+          -548,
+          -500,
+          1
+        ],
+        "tool": "move",
+        "undo": 22,
+        "redo": 0
+      },
+      "after": {
+        "hash": "f5a59db3",
+        "objects": 13,
+        "prims": 18,
+        "live": 12,
+        "selected": 1,
+        "names": 0,
+        "cam": [
+          -548,
+          -500,
+          1
+        ],
+        "tool": "move",
+        "undo": 22,
+        "redo": 0
+      },
+      "errorBefore": null,
+      "errorAfter": null
+    },
+    {
+      "step": "send backward / to front",
+      "same": true,
+      "shotSame": true,
+      "shotDiff": null,
+      "before": {
+        "hash": "9db0beea",
+        "objects": 13,
+        "prims": 18,
+        "live": 12,
+        "selected": 1,
+        "names": 0,
+        "cam": [
+          -548,
+          -500,
+          1
+        ],
+        "tool": "move",
+        "undo": 23,
+        "redo": 0
+      },
+      "after": {
+        "hash": "9db0beea",
+        "objects": 13,
+        "prims": 18,
+        "live": 12,
+        "selected": 1,
+        "names": 0,
+        "cam": [
+          -548,
+          -500,
+          1
+        ],
+        "tool": "move",
+        "undo": 23,
+        "redo": 0
+      },
+      "errorBefore": null,
+      "errorAfter": null
+    },
+    {
+      "step": "select all",
+      "same": true,
+      "shotSame": true,
+      "shotDiff": null,
+      "before": {
+        "hash": "3df99270",
+        "objects": 13,
+        "prims": 18,
+        "live": 12,
+        "selected": 12,
+        "names": 0,
+        "cam": [
+          -548,
+          -500,
+          1
+        ],
+        "tool": "move",
+        "undo": 23,
+        "redo": 0
+      },
+      "after": {
+        "hash": "3df99270",
+        "objects": 13,
+        "prims": 18,
+        "live": 12,
+        "selected": 12,
+        "names": 0,
+        "cam": [
+          -548,
+          -500,
+          1
+        ],
+        "tool": "move",
+        "undo": 23,
+        "redo": 0
+      },
+      "errorBefore": null,
+      "errorAfter": null
+    },
+    {
+      "step": "marquee",
+      "same": true,
+      "shotSame": true,
+      "shotDiff": null,
+      "before": {
+        "hash": "fed34418",
+        "objects": 13,
+        "prims": 18,
+        "live": 12,
+        "selected": 6,
+        "names": 0,
+        "cam": [
+          -548,
+          -500,
+          1
+        ],
+        "tool": "move",
+        "undo": 23,
+        "redo": 0
+      },
+      "after": {
+        "hash": "fed34418",
+        "objects": 13,
+        "prims": 18,
+        "live": 12,
+        "selected": 6,
+        "names": 0,
+        "cam": [
+          -548,
+          -500,
+          1
+        ],
+        "tool": "move",
+        "undo": 23,
+        "redo": 0
+      },
+      "errorBefore": null,
+      "errorAfter": null
+    },
+    {
+      "step": "shift-marquee adds",
+      "same": true,
+      "shotSame": true,
+      "shotDiff": null,
+      "before": {
+        "hash": "c2ab33e3",
+        "objects": 13,
+        "prims": 18,
+        "live": 12,
+        "selected": 8,
+        "names": 0,
+        "cam": [
+          -548,
+          -500,
+          1
+        ],
+        "tool": "move",
+        "undo": 23,
+        "redo": 0
+      },
+      "after": {
+        "hash": "c2ab33e3",
+        "objects": 13,
+        "prims": 18,
+        "live": 12,
+        "selected": 8,
+        "names": 0,
+        "cam": [
+          -548,
+          -500,
+          1
+        ],
+        "tool": "move",
+        "undo": 23,
+        "redo": 0
+      },
+      "errorBefore": null,
+      "errorAfter": null
+    },
+    {
+      "step": "delete",
+      "same": true,
+      "shotSame": true,
+      "shotDiff": null,
+      "before": {
+        "hash": "4c38031d",
+        "objects": 13,
+        "prims": 18,
+        "live": 4,
+        "selected": 0,
+        "names": 0,
+        "cam": [
+          -548,
+          -500,
+          1
+        ],
+        "tool": "move",
+        "undo": 24,
+        "redo": 0
+      },
+      "after": {
+        "hash": "4c38031d",
+        "objects": 13,
+        "prims": 18,
+        "live": 4,
+        "selected": 0,
+        "names": 0,
+        "cam": [
+          -548,
+          -500,
+          1
+        ],
+        "tool": "move",
+        "undo": 24,
+        "redo": 0
+      },
+      "errorBefore": null,
+      "errorAfter": null
+    },
+    {
+      "step": "undo x3",
+      "same": true,
+      "shotSame": true,
+      "shotDiff": null,
+      "before": {
+        "hash": "dd78f09f",
+        "objects": 13,
+        "prims": 18,
+        "live": 12,
+        "selected": 1,
+        "names": 0,
+        "cam": [
+          -548,
+          -500,
+          1
+        ],
+        "tool": "move",
+        "undo": 21,
+        "redo": 3
+      },
+      "after": {
+        "hash": "dd78f09f",
+        "objects": 13,
+        "prims": 18,
+        "live": 12,
+        "selected": 1,
+        "names": 0,
+        "cam": [
+          -548,
+          -500,
+          1
+        ],
+        "tool": "move",
+        "undo": 21,
+        "redo": 3
+      },
+      "errorBefore": null,
+      "errorAfter": null
+    },
+    {
+      "step": "redo (cmd+shift+Z, cmd+Y)",
+      "same": true,
+      "shotSame": true,
+      "shotDiff": null,
+      "before": {
+        "hash": "9db0beea",
+        "objects": 13,
+        "prims": 18,
+        "live": 12,
+        "selected": 1,
+        "names": 0,
+        "cam": [
+          -548,
+          -500,
+          1
+        ],
+        "tool": "move",
+        "undo": 23,
+        "redo": 1
+      },
+      "after": {
+        "hash": "9db0beea",
+        "objects": 13,
+        "prims": 18,
+        "live": 12,
+        "selected": 1,
+        "names": 0,
+        "cam": [
+          -548,
+          -500,
+          1
+        ],
+        "tool": "move",
+        "undo": 23,
+        "redo": 1
+      },
+      "errorBefore": null,
+      "errorAfter": null
+    },
+    {
+      "step": "properties: X/Y/W/H",
+      "same": true,
+      "shotSame": true,
+      "shotDiff": null,
+      "before": {
+        "hash": "ba6a9a77",
+        "objects": 13,
+        "prims": 18,
+        "live": 12,
+        "selected": 1,
+        "names": 0,
+        "cam": [
+          -548,
+          -500,
+          1
+        ],
+        "tool": "move",
+        "undo": 25,
+        "redo": 0
+      },
+      "after": {
+        "hash": "ba6a9a77",
+        "objects": 13,
+        "prims": 18,
+        "live": 12,
+        "selected": 1,
+        "names": 0,
+        "cam": [
+          -548,
+          -500,
+          1
+        ],
+        "tool": "move",
+        "undo": 25,
+        "redo": 0
+      },
+      "errorBefore": null,
+      "errorAfter": null
+    },
+    {
+      "step": "properties: rotation",
+      "same": true,
+      "shotSame": true,
+      "shotDiff": null,
+      "before": {
+        "hash": "72262921",
+        "objects": 13,
+        "prims": 18,
+        "live": 12,
+        "selected": 1,
+        "names": 0,
+        "cam": [
+          -548,
+          -500,
+          1
+        ],
+        "tool": "move",
+        "undo": 26,
+        "redo": 0
+      },
+      "after": {
+        "hash": "72262921",
+        "objects": 13,
+        "prims": 18,
+        "live": 12,
+        "selected": 1,
+        "names": 0,
+        "cam": [
+          -548,
+          -500,
+          1
+        ],
+        "tool": "move",
+        "undo": 26,
+        "redo": 0
+      },
+      "errorBefore": null,
+      "errorAfter": null
+    },
+    {
+      "step": "properties: fill + stroke (live then commit)",
+      "same": true,
+      "shotSame": true,
+      "shotDiff": null,
+      "before": {
+        "hash": "bc79f4eb",
+        "objects": 13,
+        "prims": 18,
+        "live": 12,
+        "selected": 1,
+        "names": 0,
+        "cam": [
+          -548,
+          -500,
+          1
+        ],
+        "tool": "move",
+        "undo": 28,
+        "redo": 0
+      },
+      "after": {
+        "hash": "bc79f4eb",
+        "objects": 13,
+        "prims": 18,
+        "live": 12,
+        "selected": 1,
+        "names": 0,
+        "cam": [
+          -548,
+          -500,
+          1
+        ],
+        "tool": "move",
+        "undo": 28,
+        "redo": 0
+      },
+      "errorBefore": null,
+      "errorAfter": null
+    },
+    {
+      "step": "properties: multi-selection W",
+      "same": true,
+      "shotSame": true,
+      "shotDiff": null,
+      "before": {
+        "hash": "cfdeaeb5",
+        "objects": 13,
+        "prims": 18,
+        "live": 12,
+        "selected": 12,
+        "names": 0,
+        "cam": [
+          -548,
+          -500,
+          1
+        ],
+        "tool": "move",
+        "undo": 29,
+        "redo": 0
+      },
+      "after": {
+        "hash": "cfdeaeb5",
+        "objects": 13,
+        "prims": 18,
+        "live": 12,
+        "selected": 12,
+        "names": 0,
+        "cam": [
+          -548,
+          -500,
+          1
+        ],
+        "tool": "move",
+        "undo": 29,
+        "redo": 0
+      },
+      "errorBefore": null,
+      "errorAfter": null
+    },
+    {
+      "step": "properties panel: type X",
+      "same": true,
+      "shotSame": true,
+      "shotDiff": null,
+      "before": {
+        "hash": "625dfe65",
+        "objects": 13,
+        "prims": 18,
+        "live": 12,
+        "selected": 12,
+        "names": 0,
+        "cam": [
+          -548,
+          -500,
+          1
+        ],
+        "tool": "move",
+        "undo": 30,
+        "redo": 0
+      },
+      "after": {
+        "hash": "625dfe65",
+        "objects": 13,
+        "prims": 18,
+        "live": 12,
+        "selected": 12,
+        "names": 0,
+        "cam": [
+          -548,
+          -500,
+          1
+        ],
+        "tool": "move",
+        "undo": 30,
+        "redo": 0
+      },
+      "errorBefore": null,
+      "errorAfter": null
+    },
+    {
+      "step": "layers panel: click, shift-click",
+      "same": true,
+      "shotSame": true,
+      "shotDiff": null,
+      "before": {
+        "hash": "5e82bbec",
+        "objects": 13,
+        "prims": 18,
+        "live": 12,
+        "selected": 2,
+        "names": 0,
+        "cam": [
+          -548,
+          -500,
+          1
+        ],
+        "tool": "move",
+        "undo": 30,
+        "redo": 0
+      },
+      "after": {
+        "hash": "5e82bbec",
+        "objects": 13,
+        "prims": 18,
+        "live": 12,
+        "selected": 2,
+        "names": 0,
+        "cam": [
+          -548,
+          -500,
+          1
+        ],
+        "tool": "move",
+        "undo": 30,
+        "redo": 0
+      },
+      "errorBefore": null,
+      "errorAfter": null
+    },
+    {
+      "step": "zoom in/out, fit all, fit selection, 100%",
+      "same": true,
+      "shotSame": true,
+      "shotDiff": null,
+      "before": {
+        "hash": "5e82bbec",
+        "objects": 13,
+        "prims": 18,
+        "live": 12,
+        "selected": 2,
+        "names": 0,
+        "cam": [
+          -257.230776,
+          -702.588226,
+          1
+        ],
+        "tool": "move",
+        "undo": 30,
+        "redo": 0
+      },
+      "after": {
+        "hash": "5e82bbec",
+        "objects": 13,
+        "prims": 18,
+        "live": 12,
+        "selected": 2,
+        "names": 0,
+        "cam": [
+          -257.230776,
+          -702.588226,
+          1
+        ],
+        "tool": "move",
+        "undo": 30,
+        "redo": 0
+      },
+      "errorBefore": null,
+      "errorAfter": null
+    },
+    {
+      "step": "wheel pan, pinch zoom",
+      "same": true,
+      "shotSame": true,
+      "shotDiff": null,
+      "before": {
+        "hash": "5e82bbec",
+        "objects": 13,
+        "prims": 18,
+        "live": 12,
+        "selected": 2,
+        "names": 0,
+        "cam": [
+          -111.88192,
+          -608.576585,
+          1.271249
+        ],
+        "tool": "move",
+        "undo": 30,
+        "redo": 0
+      },
+      "after": {
+        "hash": "5e82bbec",
+        "objects": 13,
+        "prims": 18,
+        "live": 12,
+        "selected": 2,
+        "names": 0,
+        "cam": [
+          -111.88192,
+          -608.576585,
+          1.271249
+        ],
+        "tool": "move",
+        "undo": 30,
+        "redo": 0
+      },
+      "errorBefore": null,
+      "errorAfter": null
+    },
+    {
+      "step": "hand tool pan",
+      "same": true,
+      "shotSame": true,
+      "shotDiff": null,
+      "before": {
+        "hash": "5e82bbec",
+        "objects": 13,
+        "prims": 18,
+        "live": 12,
+        "selected": 2,
+        "names": 0,
+        "cam": [
+          -72.550527,
+          -577.11147,
+          1.271249
+        ],
+        "tool": "move",
+        "undo": 30,
+        "redo": 0
+      },
+      "after": {
+        "hash": "5e82bbec",
+        "objects": 13,
+        "prims": 18,
+        "live": 12,
+        "selected": 2,
+        "names": 0,
+        "cam": [
+          -72.550527,
+          -577.11147,
+          1.271249
+        ],
+        "tool": "move",
+        "undo": 30,
+        "redo": 0
+      },
+      "errorBefore": null,
+      "errorAfter": null
+    },
+    {
+      "step": "space + drag pan",
+      "same": true,
+      "shotSame": true,
+      "shotDiff": null,
+      "before": {
+        "hash": "5e82bbec",
+        "objects": 13,
+        "prims": 18,
+        "live": 12,
+        "selected": 2,
+        "names": 0,
+        "cam": [
+          -104.015642,
+          -600.710306,
+          1.271249
+        ],
+        "tool": "move",
+        "undo": 30,
+        "redo": 0
+      },
+      "after": {
+        "hash": "5e82bbec",
+        "objects": 13,
+        "prims": 18,
+        "live": 12,
+        "selected": 2,
+        "names": 0,
+        "cam": [
+          -104.015642,
+          -600.710306,
+          1.271249
+        ],
+        "tool": "move",
+        "undo": 30,
+        "redo": 0
+      },
+      "errorBefore": null,
+      "errorAfter": null
+    },
+    {
+      "step": "escape cancels a draw",
+      "same": true,
+      "shotSame": true,
+      "shotDiff": null,
+      "before": {
+        "hash": "f9f67acc",
+        "objects": 14,
+        "prims": 19,
+        "live": 12,
+        "selected": 0,
+        "names": 0,
+        "cam": [
+          -104.015642,
+          -600.710306,
+          1.271249
+        ],
+        "tool": "rect",
+        "undo": 30,
+        "redo": 0
+      },
+      "after": {
+        "hash": "f9f67acc",
+        "objects": 14,
+        "prims": 19,
+        "live": 12,
+        "selected": 0,
+        "names": 0,
+        "cam": [
+          -104.015642,
+          -600.710306,
+          1.271249
+        ],
+        "tool": "rect",
+        "undo": 30,
+        "redo": 0
+      },
+      "errorBefore": null,
+      "errorAfter": null
+    },
+    {
+      "step": "escape cancels a move drag",
+      "same": true,
+      "shotSame": true,
+      "shotDiff": null,
+      "before": {
+        "hash": "f9f67acc",
+        "objects": 14,
+        "prims": 19,
+        "live": 12,
+        "selected": 0,
+        "names": 0,
+        "cam": [
+          -104.015642,
+          -600.710306,
+          1.271249
+        ],
+        "tool": "move",
+        "undo": 30,
+        "redo": 0
+      },
+      "after": {
+        "hash": "f9f67acc",
+        "objects": 14,
+        "prims": 19,
+        "live": 12,
+        "selected": 0,
+        "names": 0,
+        "cam": [
+          -104.015642,
+          -600.710306,
+          1.271249
+        ],
+        "tool": "move",
+        "undo": 30,
+        "redo": 0
+      },
+      "errorBefore": null,
+      "errorAfter": null
+    },
+    {
+      "step": "generate 20K shapes",
+      "same": true,
+      "shotSame": true,
+      "shotDiff": null,
+      "before": {
+        "hash": "d7c34ac8",
+        "objects": 20014,
+        "prims": 20019,
+        "live": 20012,
+        "selected": 0,
+        "names": 0,
+        "cam": [
+          -972.779083,
+          -2659.76408,
+          0.057072
+        ],
+        "tool": "move",
+        "undo": 31,
+        "redo": 0
+      },
+      "after": {
+        "hash": "d7c34ac8",
+        "objects": 20014,
+        "prims": 20019,
+        "live": 20012,
+        "selected": 0,
+        "names": 0,
+        "cam": [
+          -972.779083,
+          -2659.76408,
+          0.057072
+        ],
+        "tool": "move",
+        "undo": 31,
+        "redo": 0
+      },
+      "errorBefore": null,
+      "errorAfter": null
+    },
+    {
+      "step": "generate 3 pages",
+      "same": true,
+      "shotSame": true,
+      "shotDiff": null,
+      "before": {
+        "hash": "1171747c",
+        "objects": 20827,
+        "prims": 32071,
+        "live": 20825,
+        "selected": 0,
+        "names": 406,
+        "cam": [
+          19040.88,
+          -385,
+          0.694444
+        ],
+        "tool": "move",
+        "undo": 32,
+        "redo": 0
+      },
+      "after": {
+        "hash": "1171747c",
+        "objects": 20827,
+        "prims": 32071,
+        "live": 20825,
+        "selected": 0,
+        "names": 406,
+        "cam": [
+          19040.88,
+          -385,
+          0.694444
+        ],
+        "tool": "move",
+        "undo": 32,
+        "redo": 0
+      },
+      "errorBefore": null,
+      "errorAfter": null
+    },
+    {
+      "step": "click text layer, select all, drag-all",
+      "same": true,
+      "shotSame": true,
+      "shotDiff": null,
+      "before": {
+        "hash": "78dbbbc",
+        "objects": 20827,
+        "prims": 32071,
+        "live": 20825,
+        "selected": 20825,
+        "names": 406,
+        "cam": [
+          -1422.384007,
+          -6198.07206,
+          0.040738
+        ],
+        "tool": "move",
+        "undo": 33,
+        "redo": 0
+      },
+      "after": {
+        "hash": "78dbbbc",
+        "objects": 20827,
+        "prims": 32071,
+        "live": 20825,
+        "selected": 20825,
+        "names": 406,
+        "cam": [
+          -1422.384007,
+          -6198.07206,
+          0.040738
+        ],
+        "tool": "move",
+        "undo": 33,
+        "redo": 0
+      },
+      "errorBefore": null,
+      "errorAfter": null
+    },
+    {
+      "step": "clear canvas",
+      "same": true,
+      "shotSame": true,
+      "shotDiff": null,
+      "before": {
+        "hash": "811c9dc5",
+        "objects": 0,
+        "prims": 0,
+        "live": 0,
+        "selected": 0,
+        "names": 0,
+        "cam": [
+          -1422.384007,
+          -6198.07206,
+          0.040738
+        ],
+        "tool": "move",
+        "undo": 0,
+        "redo": 0
+      },
+      "after": {
+        "hash": "811c9dc5",
+        "objects": 0,
+        "prims": 0,
+        "live": 0,
+        "selected": 0,
+        "names": 0,
+        "cam": [
+          -1422.384007,
+          -6198.07206,
+          0.040738
+        ],
+        "tool": "move",
+        "undo": 0,
+        "redo": 0
+      },
+      "errorBefore": null,
+      "errorAfter": null
+    }
+  ]
+}

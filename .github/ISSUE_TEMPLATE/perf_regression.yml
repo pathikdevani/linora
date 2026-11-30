@@ -1,0 +1,51 @@
+name: Performance regression
+description: Frame rate, GPU time, memory, latency or load-test numbers got worse.
+labels: [performance]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Numbers move with machine load, so compare two trees in **one interleaved session** (`npm run bench`) rather than across days. See [docs/perf](https://github.com/pathikdevani/linora/tree/main/docs/perf) for the method and the baselines.
+  - type: input
+    id: refs
+    attributes:
+      label: Before and after
+      description: The two commits or tags you compared.
+      placeholder: v0.1.0 vs 1a2b3c4
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What regressed
+      multiple: true
+      options:
+        - Canvas fps (view, transform, page tour)
+        - Worst-zoom GPU time
+        - Client memory
+        - Remote edit apply time
+        - Realtime latency or capacity (load test)
+        - Server memory or CPU
+        - MCP latency or result size
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Benchmark output
+      description: The summary table from `npm run bench` (or `npm run bench -- --memory`, `node tools/bench/remote-apply.ts`, a load-test report). Attach the JSON if you can.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: machine
+    attributes:
+      label: Machine
+      description: CPU, GPU, RAM, OS, browser version, display refresh rate; headed or headless; what else was running.
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes
+      description: Anything that narrows it down, such as a bisected commit or a profile.

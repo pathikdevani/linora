@@ -1,0 +1,26 @@
+{
+  "name": "@linorahq/doc",
+  "private": true,
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "type": "module",
+  "description": "Headless document core: SoA doc model, rule tables, ScanBatch, StructIndex, codecs, JSON op helpers. ES2022 only (no DOM, no Node).",
+  "exports": {
+    ".": "./src/index.ts",
+    "./scan": "./src/scan.ts",
+    "./struct-index": "./src/structIndex.ts",
+    "./structure": "./src/codec/structure.ts",
+    "./json": "./src/json.ts",
+    "./keys": "./src/keys.ts",
+    "./empty": "./src/empty.ts",
+    "./inverse": "./src/inverse.ts",
+    "./text": "./src/text/measure.ts",
+    "./gen": "./src/gen/index.ts",
+    "./fonts/*": "./assets/fonts/*"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p . && tsc --noEmit -p test",
+    "test": "node --test 'test/*.test.ts'",
+    "bench": "node bench/run.ts"
+  }
+}

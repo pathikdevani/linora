@@ -1,0 +1,9 @@
+{
+  // Tests run under Node (node:test) with a minimal DOM stub (dom-stub.ts); src is checked by ../tsconfig.json.
+  "extends": "../../../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "types": ["node"]
+  },
+  "include": ["."]
+}

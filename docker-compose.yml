@@ -1,0 +1,54 @@
+# Local dev infrastructure (ADR 0018). Start: `npm run db:up` (= docker compose up -d --wait db),
+# then `npm run db:migrate`. psql without a host install: `npm run db:psql`.
+# S3-compatible blob store for the S3 client (ADR 0901): `npm run s3:up`.
+# Dev-only credentials; production gets DATABASE_URL and S3 keys from its secret store.
+# Prod-like stack with every service built from the Dockerfiles: docker-compose.prod.yml (docs/ops/deploy.md).
+name: linora
+
+services:
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: linora
+      POSTGRES_PASSWORD: ${LINORA_DEV_DB_PASSWORD:-linora}
+      POSTGRES_DB: linora
+    ports:
+      - "127.0.0.1:${LINORA_DEV_DB_PORT:-5432}:5432"
+    volumes:
+      # Postgres 18+ images keep data under /var/lib/postgresql/<major>/docker; mount the parent.
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U linora -d linora"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+
+  # S3 API over a plain directory (Versity S3 Gateway, posix backend). MinIO stopped publishing images, so
+  # dev and CI use this instead (ADR 0901). Path-style addressing, SigV4, region us-east-1, one root key.
+  # Tests create and delete their own bucket; the dev path creates LINORA_S3_BUCKET on first use.
+  s3:
+    image: versity/versitygw:v1.11.0
+    environment:
+      ROOT_ACCESS_KEY_ID: linora
+      ROOT_SECRET_ACCESS_KEY: ${LINORA_DEV_S3_PASSWORD:-linoradevsecret}
+      VGW_PORT: ":9000"
+      VGW_REGION: us-east-1
+      VGW_HEALTH: /health
+      VGW_QUIET: "true"
+      VGW_BACKEND: posix
+      VGW_BACKEND_ARG: /data
+    ports:
+      - "127.0.0.1:${LINORA_DEV_S3_PORT:-9000}:9000"
+    volumes:
+      - s3data:/data
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:9000/health"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  s3data:

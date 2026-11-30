@@ -1,0 +1,11 @@
+{
+  // Root project: repo tools (tools/**/*.ts, run by Node 26 natively). Every workspace package has its own
+  // tsconfig.json extending tsconfig.base.json; `npm run typecheck` checks this one plus all workspaces.
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    // DOM for functions the bench runner evaluates inside the page.
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "types": ["node"]
+  },
+  "include": ["tools"]
+}

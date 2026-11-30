@@ -1,0 +1,83 @@
+# Project website (ADR 0026): builds docs/ into https://pathikdevani.github.io/linora/ and deploys it with GitHub
+# Pages, on every push to main or by hand. Same safety rules as ci.yml (ADR 0904): no pull_request_target, actions
+# pinned by commit SHA, no secrets; only the deploy job may write to Pages.
+#
+# GitHub Free serves Pages only for public repos, so both jobs are skipped (not failed) while the repo is private.
+# After the repo goes public, set Settings > Pages > Source to "GitHub Actions", then run this workflow by hand.
+#
+# Build: tools/pages/stage.mjs copies docs/ and points links that leave docs/ at GitHub; GitHub's Jekyll (the
+# github-pages gem, as on github.com) renders it with docs/_config.yml; the result is copied to _site, the
+# runner-owned folder that gets uploaded (the Jekyll container writes its output as root).
+name: Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One deployment at a time; a newer run waits instead of cancelling one that is deploying.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+env:
+  NODE_VERSION: 26.4.0
+
+jobs:
+  build:
+    name: Build the site
+    if: ${{ !github.event.repository.private }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: Stage docs/ (links that leave docs/ point at GitHub)
+        env:
+          REPO: ${{ github.repository }}
+        run: node tools/pages/stage.mjs _pages --repo "$REPO" --ref main
+      - name: Build with GitHub's Jekyll
+        uses: actions/jekyll-build-pages@44a6e6beabd48582f863aeeb6cb2151cc1716697 # v1.0.13
+        with:
+          source: ./_pages
+          destination: ./_jekyll
+      - name: Assemble the site in _site
+        run: |
+          mkdir _site
+          cp -R _jekyll/. _site/
+      # The in-browser demo goes here, served at https://pathikdevani.github.io/linora/demo/. Add ONE step that
+      # builds the demo's static files (Node is already set up; run `npm ci` first if the build needs it) and
+      # copies them in, for example:
+      #   - name: Build the in-browser demo into _site/demo
+      #     run: |
+      #       npm ci
+      #       npm run build:demo
+      #       test ! -e _site/demo
+      #       cp -R <demo dist folder> _site/demo
+      # Then switch on the "Try it in your browser" link in docs/index.md (a comment there).
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: _site
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: build
+    if: ${{ !github.event.repository.private }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

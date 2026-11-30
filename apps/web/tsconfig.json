@@ -1,0 +1,9 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    // React 19 automatic runtime (ADR 0025); the legacy POC exemption from erasableSyntaxOnly is gone.
+    "jsx": "react-jsx"
+  },
+  "include": ["src"]
+}

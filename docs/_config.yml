@@ -1,0 +1,19 @@
+# The project website, https://pathikdevani.github.io/linora/ (GitHub Pages, no custom domain; ADR 0026).
+# .github/workflows/pages.yml stages docs/ with tools/pages/stage.mjs (which gives every .md file empty front
+# matter, so each one, README.md included, becomes a page), then builds it with GitHub's Jekyll (the
+# github-pages gem: kramdown GFM, jekyll-relative-links, titles from headings, default layout).
+# index.md is the landing page; README.md is the docs index, as on GitHub.
+title: Linora
+description: A fast, open-source design tool with a WebGL canvas, realtime multiplayer, Postgres persistence and an MCP server for AI agents.
+url: https://pathikdevani.github.io
+baseurl: /linora
+theme: jekyll-theme-primer
+
+# Links to .md files become page links, anchors included.
+relative_links:
+  enabled: true
+  collections: false
+
+# Planning notes that stay out of the public repo, in case a copy is ever staged from a private tree.
+exclude:
+  - platform/

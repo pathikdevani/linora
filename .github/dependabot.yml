@@ -1,0 +1,50 @@
+# Dependency updates (weekly, grouped). `npm run check` (tools/check-deps.mjs) still requires registry URLs and
+# sha512 hashes for every package, so an update that changes where a package comes from fails CI.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    groups:
+      runtime:
+        dependency-type: production
+        update-types: [minor, patch]
+      development:
+        dependency-type: development
+        update-types: [minor, patch]
+    ignore:
+      # Installed from a pinned GitHub release tarball with a lockfile hash (SR-22); updated by hand.
+      - dependency-name: uWebSockets.js
+    commit-message:
+      prefix: deps
+
+  # Keeps the commit-SHA pins in .github/workflows current (the version comments are updated too).
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    groups:
+      actions:
+        patterns: ["*"]
+    commit-message:
+      prefix: ci
+
+  # Base images: deploy/Dockerfile and the compose files.
+  - package-ecosystem: docker
+    directory: /deploy
+    schedule:
+      interval: weekly
+      day: monday
+    commit-message:
+      prefix: images
+  - package-ecosystem: docker-compose
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    commit-message:
+      prefix: images

@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/pathikdevani/linora/security/advisories/new
+    about: Report privately through GitHub. Never open a public issue for a vulnerability.
+  - name: Ask a question
+    url: https://github.com/pathikdevani/linora/discussions
+    about: Questions, ideas and show-and-tell go to GitHub Discussions.

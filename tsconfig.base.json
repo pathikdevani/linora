@@ -1,0 +1,22 @@
+{
+  // Shared compiler options for every workspace package (shared/, packages/*, apps/*).
+  // Rules (see docs/decisions/0002-layering-and-dependency-rules.md):
+  // - erasableSyntaxOnly: no enums / namespaces / parameter properties, so Node 26 runs .ts natively.
+  // - Relative imports use explicit .ts extensions (Node ESM needs them; Vite and tsc accept them).
+  // - Each package sets its own "lib"/"types": DOM only in engine/editor/web, Node only in server/mcp.
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "strict": true,
+    "noEmit": true,
+    "isolatedModules": true,
+    "verbatimModuleSyntax": true,
+    "erasableSyntaxOnly": true,
+    "allowImportingTsExtensions": true,
+    "skipLibCheck": true,
+    "useDefineForClassFields": true,
+    "noFallthroughCasesInSwitch": true,
+    "types": []
+  }
+}

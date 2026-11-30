@@ -1,0 +1,15 @@
+{
+  "name": "@linorahq/editor",
+  "private": true,
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "type": "module",
+  "description": "Editor: tools, commands, gestures, overlay; mountEditor(stage, session).",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p . && tsc --noEmit -p test",
+    "test": "node --test 'test/*.test.ts'"
+  }
+}

@@ -1,0 +1,1035 @@
+{
+  "schema": 2,
+  "kind": "memory",
+  "label": "E0 final: working tree (packages/engine + editor, main.ts on mountEditor), engine.memoryReport()",
+  "date": "2026-11-27T16:45:19.314Z",
+  "git": {
+    "commit": "3e18477",
+    "dirtyFiles": 93
+  },
+  "tree": "working tree",
+  "machine": {
+    "cpu": "Apple M4 Pro",
+    "cores": 14,
+    "memGB": 48,
+    "os": "darwin 24.6.0",
+    "node": "v26.4.0",
+    "browser": "chrome 158.0.8127.37",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Pro, Unspecified Version)",
+    "load": "8.10 7.59 7.74"
+  },
+  "settings": {
+    "viewport": {
+      "width": 1600,
+      "height": 1000
+    },
+    "dpr": 2,
+    "headless": true,
+    "server": "vite build (unminified), static, COOP/COEP",
+    "readings": "min of 2, 10 s apart, GC before each"
+  },
+  "scenes": {
+    "website": {
+      "load": {
+        "wallMs": 97
+      },
+      "generation": {
+        "objects": 682608,
+        "prims": 11028450,
+        "genMs": 438
+      },
+      "nodes": 682608,
+      "prims": 11028450,
+      "clientTotal": {
+        "bytes": 1263502591,
+        "mb": 1205,
+        "perNode": 1850.99,
+        "perPrim": 114.57
+      },
+      "measureUserAgentSpecificMemory": {
+        "bytes": 710176799,
+        "mb": 677.3,
+        "perNode": 1040.39,
+        "readings": [
+          710176799,
+          710199412
+        ],
+        "breakdown": [
+          {
+            "bytes": 505261,
+            "types": "Shared",
+            "scope": ""
+          },
+          {
+            "bytes": 674505562,
+            "types": "JavaScript",
+            "scope": "Window"
+          },
+          {
+            "bytes": 93976,
+            "types": "DOM",
+            "scope": ""
+          },
+          {
+            "bytes": 35072000,
+            "types": "Canvas",
+            "scope": "Window"
+          }
+        ]
+      },
+      "engine": {
+        "source": "engine.memoryReport()",
+        "capacity": {
+          "prims": 11645952,
+          "objects": 720406,
+          "chunks": 11373
+        },
+        "cpuBytes": 642273521,
+        "cpuPerNode": 940.91,
+        "cpuPerPrim": 58.24,
+        "gpuBytes": 553325792,
+        "gpuPerNode": 810.61,
+        "gpuPerPrim": 50.17,
+        "cpu": {
+          "primMirror": {
+            "bytes": 465838080,
+            "mb": 444.26,
+            "perNode": 682.439,
+            "perPrim": 42.24
+          },
+          "primFlags": {
+            "bytes": 46583808,
+            "mb": 44.43,
+            "perNode": 68.244,
+            "perPrim": 4.224
+          },
+          "primToObject": {
+            "bytes": 46583808,
+            "mb": 44.43,
+            "perNode": 68.244,
+            "perPrim": 4.224
+          },
+          "lodStaging": {
+            "bytes": 43672320,
+            "mb": 41.65,
+            "perNode": 63.979,
+            "perPrim": 3.96
+          },
+          "chunkMeta": {
+            "bytes": 28023072,
+            "mb": 26.72,
+            "perNode": 41.053,
+            "perPrim": 2.541
+          },
+          "objectTable": {
+            "bytes": 8644872,
+            "mb": 8.24,
+            "perNode": 12.664,
+            "perPrim": 0.784
+          },
+          "selection": {
+            "bytes": 2730432,
+            "mb": 2.6,
+            "perNode": 4,
+            "perPrim": 0.248
+          },
+          "scratch": {
+            "bytes": 197129,
+            "mb": 0.19,
+            "perNode": 0.289,
+            "perPrim": 0.018
+          }
+        },
+        "gpu": {
+          "instances": {
+            "bytes": 465838080,
+            "mb": 444.26,
+            "perNode": 682.439,
+            "perPrim": 42.24
+          },
+          "instanceFlags": {
+            "bytes": 46583808,
+            "mb": 44.43,
+            "perNode": 68.244,
+            "perPrim": 4.224
+          },
+          "impostors": {
+            "bytes": 36393600,
+            "mb": 34.71,
+            "perNode": 53.316,
+            "perPrim": 3.3
+          },
+          "impostorFlags": {
+            "bytes": 3639360,
+            "mb": 3.47,
+            "perNode": 5.332,
+            "perPrim": 0.33
+          },
+          "atlas": {
+            "bytes": 870912,
+            "mb": 0.83,
+            "perNode": 1.276,
+            "perPrim": 0.079
+          },
+          "quad": {
+            "bytes": 32,
+            "mb": 0,
+            "perNode": 0,
+            "perPrim": 0
+          }
+        },
+        "names": {
+          "entries": 408274,
+          "chars": 7447759
+        },
+        "reflectionMismatch": []
+      },
+      "editor": {
+        "historyIdsBytes": 2730432,
+        "undoSteps": 1,
+        "historyIdsPerNode": 4
+      },
+      "heapSnapshot": {
+        "jsObjects": 383045,
+        "objects": 10996,
+        "strings": 363992,
+        "stringMB": 16.39,
+        "heapMB": 26.88,
+        "arrayBuffers": 54,
+        "arrayBufferMB": 618.56,
+        "byOwner": [
+          {
+            "owner": "Scene.f32|Scene.u32|Scene.u8",
+            "mb": 444.26,
+            "perNode": 682.439,
+            "buffers": 1
+          },
+          {
+            "owner": "Scene.flags",
+            "mb": 44.43,
+            "perNode": 68.244,
+            "buffers": 1
+          },
+          {
+            "owner": "Scene.primObj",
+            "mb": 44.43,
+            "perNode": 68.244,
+            "buffers": 1
+          },
+          {
+            "owner": "Renderer.impData",
+            "mb": 34.71,
+            "perNode": 53.316,
+            "buffers": 1
+          },
+          {
+            "owner": "Scene.sMinX",
+            "mb": 5.55,
+            "perNode": 8.53,
+            "buffers": 1
+          },
+          {
+            "owner": "Scene.sMinY",
+            "mb": 5.55,
+            "perNode": 8.53,
+            "buffers": 1
+          },
+          {
+            "owner": "Scene.sMaxX",
+            "mb": 5.55,
+            "perNode": 8.53,
+            "buffers": 1
+          },
+          {
+            "owner": "Scene.sMaxY",
+            "mb": 5.55,
+            "perNode": 8.53,
+            "buffers": 1
+          },
+          {
+            "owner": "Renderer.impFlags",
+            "mb": 3.47,
+            "perNode": 5.332,
+            "buffers": 1
+          },
+          {
+            "owner": "Renderer.impSrc",
+            "mb": 3.47,
+            "perNode": 5.332,
+            "buffers": 1
+          },
+          {
+            "owner": "Scene.sImp",
+            "mb": 2.78,
+            "perNode": 4.265,
+            "buffers": 1
+          },
+          {
+            "owner": "Scene.objLen",
+            "mb": 2.75,
+            "perNode": 4.221,
+            "buffers": 1
+          },
+          {
+            "owner": "Scene.objStart",
+            "mb": 2.75,
+            "perNode": 4.221,
+            "buffers": 1
+          },
+          {
+            "owner": "(closure).ids|Object.ids",
+            "mb": 2.6,
+            "perNode": 4,
+            "buffers": 1
+          },
+          {
+            "owner": "Scene.zCache",
+            "mb": 2.6,
+            "perNode": 4,
+            "buffers": 1
+          },
+          {
+            "owner": "(closure).list",
+            "mb": 2.6,
+            "perNode": 4,
+            "buffers": 1
+          },
+          {
+            "owner": "Object.data",
+            "mb": 0.83,
+            "perNode": 1.276,
+            "buffers": 1
+          },
+          {
+            "owner": "Scene.cBig",
+            "mb": 0.69,
+            "perNode": 1.066,
+            "buffers": 1
+          },
+          {
+            "owner": "Scene.objKind",
+            "mb": 0.69,
+            "perNode": 1.055,
+            "buffers": 1
+          },
+          {
+            "owner": "Scene.objSel",
+            "mb": 0.69,
+            "perNode": 1.055,
+            "buffers": 1
+          },
+          {
+            "owner": "Scene.objAlive",
+            "mb": 0.69,
+            "perNode": 1.055,
+            "buffers": 1
+          },
+          {
+            "owner": "Scene.mark",
+            "mb": 0.69,
+            "perNode": 1.055,
+            "buffers": 1
+          },
+          {
+            "owner": "Renderer.runs",
+            "mb": 0.13,
+            "perNode": 0.2,
+            "buffers": 1
+          },
+          {
+            "owner": "Scene.cMinX",
+            "mb": 0.09,
+            "perNode": 0.133,
+            "buffers": 1
+          },
+          {
+            "owner": "Scene.cMinY",
+            "mb": 0.09,
+            "perNode": 0.133,
+            "buffers": 1
+          },
+          {
+            "owner": "Scene.cMaxX",
+            "mb": 0.09,
+            "perNode": 0.133,
+            "buffers": 1
+          },
+          {
+            "owner": "Scene.cMaxY",
+            "mb": 0.09,
+            "perNode": 0.133,
+            "buffers": 1
+          },
+          {
+            "owner": "Scene.gMinX",
+            "mb": 0.09,
+            "perNode": 0.133,
+            "buffers": 1
+          },
+          {
+            "owner": "Scene.gMinY",
+            "mb": 0.09,
+            "perNode": 0.133,
+            "buffers": 1
+          },
+          {
+            "owner": "Scene.gMaxX",
+            "mb": 0.09,
+            "perNode": 0.133,
+            "buffers": 1
+          },
+          {
+            "owner": "(other)",
+            "mb": 0.49,
+            "perNode": 0.758,
+            "buffers": 24
+          }
+        ],
+        "byType": {
+          "synthetic": {
+            "count": 32,
+            "mb": 0
+          },
+          "native": {
+            "count": 26938,
+            "mb": 620.61
+          },
+          "string": {
+            "count": 279420,
+            "mb": 14.78
+          },
+          "object shape": {
+            "count": 4576,
+            "mb": 0.28
+          },
+          "code": {
+            "count": 13163,
+            "mb": 0.61
+          },
+          "array": {
+            "count": 347,
+            "mb": 7.26
+          },
+          "number": {
+            "count": 7995,
+            "mb": 0
+          },
+          "symbol": {
+            "count": 62,
+            "mb": 0
+          },
+          "object": {
+            "count": 5238,
+            "mb": 0.14
+          },
+          "closure": {
+            "count": 5409,
+            "mb": 0.15
+          },
+          "sliced string": {
+            "count": 41279,
+            "mb": 0.79
+          },
+          "concatenated string": {
+            "count": 43293,
+            "mb": 0.83
+          },
+          "regexp": {
+            "count": 2,
+            "mb": 0
+          }
+        },
+        "topConstructors": [
+          {
+            "name": "Object",
+            "count": 4298,
+            "kb": 116.3
+          },
+          {
+            "name": "Array",
+            "count": 136,
+            "kb": 2.1
+          },
+          {
+            "name": "ArrayBuffer",
+            "count": 53,
+            "kb": 2.6
+          },
+          {
+            "name": "Error",
+            "count": 51,
+            "kb": 1.3
+          },
+          {
+            "name": "TypedArray",
+            "count": 48,
+            "kb": 1.3
+          },
+          {
+            "name": "CSSParserToken",
+            "count": 21,
+            "kb": 0.2
+          },
+          {
+            "name": "Map",
+            "count": 20,
+            "kb": 0.4
+          },
+          {
+            "name": "Int32Array",
+            "count": 16,
+            "kb": 0.9
+          },
+          {
+            "name": "Float64Array",
+            "count": 16,
+            "kb": 0.9
+          },
+          {
+            "name": "Set",
+            "count": 16,
+            "kb": 0.3
+          },
+          {
+            "name": "Uint8Array",
+            "count": 9,
+            "kb": 0.5
+          },
+          {
+            "name": "system / Context / scope @99357",
+            "count": 9,
+            "kb": 0.2
+          },
+          {
+            "name": "system / Context / scope @119217",
+            "count": 8,
+            "kb": 0.3
+          },
+          {
+            "name": "system / CppHeapExternal",
+            "count": 7,
+            "kb": 0.1
+          },
+          {
+            "name": "Float32Array",
+            "count": 7,
+            "kb": 0.4
+          }
+        ]
+      },
+      "trendOnly": {
+        "performanceMemory": {
+          "usedJSHeapSize": 675378730,
+          "totalJSHeapSize": 676474950
+        },
+        "cdpHeapUsageMB": {
+          "usedSize": 25.4,
+          "totalSize": 26.6,
+          "embedderHeapUsedSize": 1.5,
+          "backingStorageSize": 618.7
+        }
+      }
+    },
+    "shapes": {
+      "load": {
+        "wallMs": 98
+      },
+      "generation": {
+        "objects": 5000000,
+        "prims": 5000000,
+        "genMs": 240
+      },
+      "nodes": 5000000,
+      "prims": 5000000,
+      "clientTotal": {
+        "bytes": 921818619,
+        "mb": 879.1,
+        "perNode": 184.36,
+        "perPrim": 184.36
+      },
+      "measureUserAgentSpecificMemory": {
+        "bytes": 579118363,
+        "mb": 552.3,
+        "perNode": 115.82,
+        "readings": [
+          579118363,
+          579133279
+        ],
+        "breakdown": [
+          {
+            "bytes": 543431125,
+            "types": "JavaScript",
+            "scope": "Window"
+          },
+          {
+            "bytes": 518622,
+            "types": "Shared",
+            "scope": ""
+          },
+          {
+            "bytes": 35072000,
+            "types": "Canvas",
+            "scope": "Window"
+          },
+          {
+            "bytes": 96616,
+            "types": "DOM",
+            "scope": ""
+          }
+        ]
+      },
+      "engine": {
+        "source": "engine.memoryReport()",
+        "capacity": {
+          "prims": 7205888,
+          "objects": 7553996,
+          "chunks": 7037
+        },
+        "cpuBytes": 501032585,
+        "cpuPerNode": 100.21,
+        "cpuPerPrim": 100.21,
+        "gpuBytes": 342700256,
+        "gpuPerNode": 68.54,
+        "gpuPerPrim": 68.54,
+        "cpu": {
+          "primMirror": {
+            "bytes": 288235520,
+            "mb": 274.88,
+            "perNode": 57.647,
+            "perPrim": 57.647
+          },
+          "objectTable": {
+            "bytes": 90647952,
+            "mb": 86.45,
+            "perNode": 18.13,
+            "perPrim": 18.13
+          },
+          "primFlags": {
+            "bytes": 28823552,
+            "mb": 27.49,
+            "perNode": 5.765,
+            "perPrim": 5.765
+          },
+          "primToObject": {
+            "bytes": 28823552,
+            "mb": 27.49,
+            "perNode": 5.765,
+            "perPrim": 5.765
+          },
+          "lodStaging": {
+            "bytes": 27022080,
+            "mb": 25.77,
+            "perNode": 5.404,
+            "perPrim": 5.404
+          },
+          "selection": {
+            "bytes": 20000000,
+            "mb": 19.07,
+            "perNode": 4,
+            "perPrim": 4
+          },
+          "chunkMeta": {
+            "bytes": 17339168,
+            "mb": 16.54,
+            "perNode": 3.468,
+            "perPrim": 3.468
+          },
+          "scratch": {
+            "bytes": 140761,
+            "mb": 0.13,
+            "perNode": 0.028,
+            "perPrim": 0.028
+          }
+        },
+        "gpu": {
+          "instances": {
+            "bytes": 288235520,
+            "mb": 274.88,
+            "perNode": 57.647,
+            "perPrim": 57.647
+          },
+          "instanceFlags": {
+            "bytes": 28823552,
+            "mb": 27.49,
+            "perNode": 5.765,
+            "perPrim": 5.765
+          },
+          "impostors": {
+            "bytes": 22518400,
+            "mb": 21.48,
+            "perNode": 4.504,
+            "perPrim": 4.504
+          },
+          "impostorFlags": {
+            "bytes": 2251840,
+            "mb": 2.15,
+            "perNode": 0.45,
+            "perPrim": 0.45
+          },
+          "atlas": {
+            "bytes": 870912,
+            "mb": 0.83,
+            "perNode": 0.174,
+            "perPrim": 0.174
+          },
+          "quad": {
+            "bytes": 32,
+            "mb": 0,
+            "perNode": 0,
+            "perPrim": 0
+          }
+        },
+        "names": {
+          "entries": 0,
+          "chars": 0
+        },
+        "reflectionMismatch": []
+      },
+      "editor": {
+        "historyIdsBytes": 20000000,
+        "undoSteps": 1,
+        "historyIdsPerNode": 4
+      },
+      "heapSnapshot": {
+        "jsObjects": 25074,
+        "objects": 6894,
+        "strings": 13659,
+        "stringMB": 0.47,
+        "heapMB": 3.64,
+        "arrayBuffers": 54,
+        "arrayBufferMB": 516.8,
+        "byOwner": [
+          {
+            "owner": "Scene.f32|Scene.u32|Scene.u8",
+            "mb": 274.88,
+            "perNode": 57.647,
+            "buffers": 1
+          },
+          {
+            "owner": "Scene.objStart",
+            "mb": 28.82,
+            "perNode": 6.043,
+            "buffers": 1
+          },
+          {
+            "owner": "Scene.objLen",
+            "mb": 28.82,
+            "perNode": 6.043,
+            "buffers": 1
+          },
+          {
+            "owner": "Scene.flags",
+            "mb": 27.49,
+            "perNode": 5.765,
+            "buffers": 1
+          },
+          {
+            "owner": "Scene.primObj",
+            "mb": 27.49,
+            "perNode": 5.765,
+            "buffers": 1
+          },
+          {
+            "owner": "Renderer.impData",
+            "mb": 21.48,
+            "perNode": 4.504,
+            "buffers": 1
+          },
+          {
+            "owner": "(closure).ids|Object.ids",
+            "mb": 19.07,
+            "perNode": 4,
+            "buffers": 1
+          },
+          {
+            "owner": "Scene.zCache",
+            "mb": 19.07,
+            "perNode": 4,
+            "buffers": 1
+          },
+          {
+            "owner": "(closure).list",
+            "mb": 19.07,
+            "perNode": 4,
+            "buffers": 1
+          },
+          {
+            "owner": "Scene.objKind",
+            "mb": 7.2,
+            "perNode": 1.511,
+            "buffers": 1
+          },
+          {
+            "owner": "Scene.objAlive",
+            "mb": 7.2,
+            "perNode": 1.511,
+            "buffers": 1
+          },
+          {
+            "owner": "Scene.objSel",
+            "mb": 7.2,
+            "perNode": 1.511,
+            "buffers": 1
+          },
+          {
+            "owner": "Scene.mark",
+            "mb": 7.2,
+            "perNode": 1.511,
+            "buffers": 1
+          },
+          {
+            "owner": "Scene.sMaxX",
+            "mb": 3.44,
+            "perNode": 0.721,
+            "buffers": 1
+          },
+          {
+            "owner": "Scene.sMinY",
+            "mb": 3.44,
+            "perNode": 0.721,
+            "buffers": 1
+          },
+          {
+            "owner": "Scene.sMinX",
+            "mb": 3.44,
+            "perNode": 0.721,
+            "buffers": 1
+          },
+          {
+            "owner": "Scene.sMaxY",
+            "mb": 3.44,
+            "perNode": 0.721,
+            "buffers": 1
+          },
+          {
+            "owner": "Renderer.impSrc",
+            "mb": 2.15,
+            "perNode": 0.45,
+            "buffers": 1
+          },
+          {
+            "owner": "Renderer.impFlags",
+            "mb": 2.15,
+            "perNode": 0.45,
+            "buffers": 1
+          },
+          {
+            "owner": "Scene.sImp",
+            "mb": 1.72,
+            "perNode": 0.36,
+            "buffers": 1
+          },
+          {
+            "owner": "Object.data",
+            "mb": 0.83,
+            "perNode": 0.174,
+            "buffers": 1
+          },
+          {
+            "owner": "Scene.cBig",
+            "mb": 0.43,
+            "perNode": 0.09,
+            "buffers": 1
+          },
+          {
+            "owner": "Renderer.runs",
+            "mb": 0.08,
+            "perNode": 0.017,
+            "buffers": 1
+          },
+          {
+            "owner": "Scene.gMinY",
+            "mb": 0.05,
+            "perNode": 0.011,
+            "buffers": 1
+          },
+          {
+            "owner": "Scene.gMaxX",
+            "mb": 0.05,
+            "perNode": 0.011,
+            "buffers": 1
+          },
+          {
+            "owner": "Scene.cSubArea",
+            "mb": 0.05,
+            "perNode": 0.011,
+            "buffers": 1
+          },
+          {
+            "owner": "Scene.gMaxY",
+            "mb": 0.05,
+            "perNode": 0.011,
+            "buffers": 1
+          },
+          {
+            "owner": "Scene.cMinX",
+            "mb": 0.05,
+            "perNode": 0.011,
+            "buffers": 1
+          },
+          {
+            "owner": "Scene.gMinX",
+            "mb": 0.05,
+            "perNode": 0.011,
+            "buffers": 1
+          },
+          {
+            "owner": "Scene.cMinY",
+            "mb": 0.05,
+            "perNode": 0.011,
+            "buffers": 1
+          },
+          {
+            "owner": "(other)",
+            "mb": 0.32,
+            "perNode": 0.068,
+            "buffers": 24
+          }
+        ],
+        "byType": {
+          "synthetic": {
+            "count": 32,
+            "mb": 0
+          },
+          "native": {
+            "count": 27055,
+            "mb": 518.86
+          },
+          "string": {
+            "count": 13486,
+            "mb": 0.46
+          },
+          "object shape": {
+            "count": 4511,
+            "mb": 0.28
+          },
+          "code": {
+            "count": 11948,
+            "mb": 0.42
+          },
+          "array": {
+            "count": 342,
+            "mb": 0.23
+          },
+          "number": {
+            "count": 4459,
+            "mb": 0
+          },
+          "symbol": {
+            "count": 62,
+            "mb": 0
+          },
+          "object": {
+            "count": 1141,
+            "mb": 0.03
+          },
+          "closure": {
+            "count": 5409,
+            "mb": 0.15
+          },
+          "concatenated string": {
+            "count": 169,
+            "mb": 0
+          },
+          "sliced string": {
+            "count": 4,
+            "mb": 0
+          },
+          "regexp": {
+            "count": 2,
+            "mb": 0
+          }
+        },
+        "topConstructors": [
+          {
+            "name": "Object",
+            "count": 220,
+            "kb": 5.4
+          },
+          {
+            "name": "Array",
+            "count": 117,
+            "kb": 1.8
+          },
+          {
+            "name": "ArrayBuffer",
+            "count": 53,
+            "kb": 2.6
+          },
+          {
+            "name": "Error",
+            "count": 51,
+            "kb": 1.3
+          },
+          {
+            "name": "TypedArray",
+            "count": 48,
+            "kb": 1.3
+          },
+          {
+            "name": "CSSParserToken",
+            "count": 21,
+            "kb": 0.2
+          },
+          {
+            "name": "Map",
+            "count": 20,
+            "kb": 0.4
+          },
+          {
+            "name": "Int32Array",
+            "count": 16,
+            "kb": 0.9
+          },
+          {
+            "name": "Set",
+            "count": 16,
+            "kb": 0.3
+          },
+          {
+            "name": "Float64Array",
+            "count": 16,
+            "kb": 0.9
+          },
+          {
+            "name": "system / Context / scope @54067",
+            "count": 9,
+            "kb": 0.2
+          },
+          {
+            "name": "Uint8Array",
+            "count": 9,
+            "kb": 0.5
+          },
+          {
+            "name": "system / Context / scope @61239",
+            "count": 8,
+            "kb": 0.3
+          },
+          {
+            "name": "system / CppHeapExternal",
+            "count": 7,
+            "kb": 0.1
+          },
+          {
+            "name": "Float32Array",
+            "count": 7,
+            "kb": 0.4
+          }
+        ]
+      },
+      "trendOnly": {
+        "performanceMemory": {
+          "usedJSHeapSize": 544432675,
+          "totalJSHeapSize": 545049971
+        },
+        "cdpHeapUsageMB": {
+          "usedSize": 2.1,
+          "totalSize": 2.8,
+          "embedderHeapUsedSize": 1.7,
+          "backingStorageSize": 517
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,341 @@
+# Prod-like stack: every tier built from deploy/Dockerfile (compiled JS, distroless, non-root), Postgres 18,
+# an S3-compatible store and an nginx edge on one origin. docs/ops/deploy.md explains the production version.
+#   npm run prod:env    # once: writes .env.prod with random secrets and per-tier keys (gitignored)
+#   npm run prod:up     # build committed HEAD (git archive, never the working tree) + start + wait for healthy
+#   npm run prod:down   # stop (add -- -v to drop the volumes)
+# Open http://127.0.0.1:8080. deploy/prod-up.mjs sets LINORA_BUILD_CA (TLS-intercepting proxy) and LINORA_BUILD_REVISION.
+# Images are named <project>-<service>, so a second project (-p) never retags this stack's images.
+#
+# Differences from production: one replica per tier, plain HTTP on 127.0.0.1 (no TLS, so LINORA_WEB_HSTS is
+# empty), open signup, and realtime behind an HTTP proxy (production: L4 + PROXY protocol, deploy.md).
+# Only the edge is published. Doc-worker and compactor metrics listen on the internal network (SR-18), for a
+# Prometheus attached to `internal`. The api and realtime are also on the edge network, so their metrics stay on
+# 127.0.0.1 inside the container (the default); a scraper for them needs pinned internal addresses (ADR 0906).
+#
+# LAN mode (ADR 0905, opt-in): LINORA_PROD_LAN_HOSTS in .env.prod lists the IPs/names other devices use to reach this
+# machine. deploy/prod-up.mjs (deploy/lan.mjs) derives LINORA_PROD_BIND, LINORA_PROD_LAN_ORIGINS, LINORA_PROD_LAN_COOKIE_ORIGINS
+# and LINORA_PROD_LAN_CONNECT_SRC from it; without them (a bare `docker compose up`) everything stays 127.0.0.1-only.
+#
+# Compose project: LINORA_PROD_PROJECT in .env.prod (prod:env writes it), default linora-prod. Volumes, networks
+# and images belong to the project, so an existing install keeps its data only while the name stays the same.
+name: ${LINORA_PROD_PROJECT:-linora-prod}
+
+x-build: &build
+  context: .
+  dockerfile: deploy/Dockerfile
+  secrets: [extra_ca]
+  labels:
+    org.opencontainers.image.revision: ${LINORA_BUILD_REVISION:-worktree}
+
+x-hardening: &hardening
+  restart: unless-stopped
+  read_only: true
+  tmpfs: [/tmp]
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  logging:
+    driver: json-file
+    options: { max-size: 10m, max-file: "3" }
+
+# Blob store. Every tier that reads snapshots (api, realtime, docworker) must use the store the compactor
+# writes to; all four read through the same store client (ADR 0308) and share the `blobs` volume (`local`).
+# Only the compactors write it: the readers mount it read-only (ADR 0906). The S3 client and the bucket
+# (s3-init) are ready, but no tier holds an S3 secret while the store is `local`. Switching to `s3` means: set
+# it here, give the compactors a read-write S3 user and the readers a read-only one (LINORA_S3_ACCESS_KEY_ID /
+# LINORA_S3_SECRET_ACCESS_KEY per service, never the root key), copy the files from the `blobs` volume into the
+# bucket, then redeploy.
+x-blobs: &blobs
+  LINORA_BLOB_STORE: local
+  LINORA_S3_ENDPOINT: http://s3:9000
+  LINORA_S3_REGION: us-east-1
+  LINORA_S3_BUCKET: linora-blobs
+  LINORA_S3_FORCE_PATH_STYLE: "1"
+  LINORA_BLOB_DIR: /data/blobs
+
+x-after-migrate: &after-migrate
+  migrate: { condition: service_completed_successfully }
+  s3-init: { condition: service_completed_successfully }
+
+services:
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: linora
+      POSTGRES_PASSWORD: ${LINORA_PROD_DB_PASSWORD:?run npm run prod:env}
+      POSTGRES_DB: linora
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U linora -d linora"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    shm_size: 128m
+    mem_limit: 512m
+    networks: [internal]
+    restart: unless-stopped
+
+  # One login per tier, member of the group role that migration 0002 grants to (SR-07).
+  db-roles:
+    build: { <<: *build, target: db-roles }
+    depends_on: { db: { condition: service_healthy } }
+    environment:
+      PGPASSWORD: ${LINORA_PROD_DB_PASSWORD}
+      API_PW: ${LINORA_PROD_DB_API_PASSWORD:?run npm run prod:env}
+      RT_PW: ${LINORA_PROD_DB_REALTIME_PASSWORD:?run npm run prod:env}
+      DW_PW: ${LINORA_PROD_DB_DOCWORKER_PASSWORD:?run npm run prod:env}
+      CP_PW: ${LINORA_PROD_DB_COMPACTOR_PASSWORD:?run npm run prod:env}
+    command: ["sh", "-c", "psql -h db -U linora -d linora -v ON_ERROR_STOP=1 -v db=linora -v api_pw=\"$$API_PW\" -v realtime_pw=\"$$RT_PW\" -v docworker_pw=\"$$DW_PW\" -v compactor_pw=\"$$CP_PW\" -f /roles.sql"]
+    networks: [internal]
+    restart: "no"
+
+  # Migrations run as the owner, from the api image (same compiled migrate.js as `npm run db:migrate`).
+  migrate:
+    build: { <<: *build, target: api }
+    depends_on: { db-roles: { condition: service_completed_successfully } }
+    environment:
+      DATABASE_URL: postgres://linora:${LINORA_PROD_DB_PASSWORD}@db:5432/linora
+    command: ["--no-strip-types", "packages/server-common/src/migrate.js"]
+    networks: [internal]
+    restart: "no"
+
+  s3:
+    image: versity/versitygw:v1.11.0
+    environment:
+      ROOT_ACCESS_KEY_ID: linora
+      ROOT_SECRET_ACCESS_KEY: ${LINORA_PROD_S3_SECRET}
+      VGW_PORT: ":9000"
+      VGW_REGION: us-east-1
+      VGW_HEALTH: /health
+      VGW_QUIET: "true"
+      VGW_BACKEND: posix
+      VGW_BACKEND_ARG: /data
+    volumes:
+      - s3data:/data
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:9000/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    mem_limit: 256m
+    networks: [internal]
+    restart: unless-stopped
+
+  # Creates the bucket once (409 when it already exists is fine).
+  s3-init:
+    image: curlimages/curl:8.17.0
+    depends_on: { s3: { condition: service_healthy } }
+    environment:
+      S3_SECRET: ${LINORA_PROD_S3_SECRET}
+    command: ["sh", "-c", "code=$$(curl -s -o /dev/null -w '%{http_code}' --aws-sigv4 aws:amz:us-east-1:s3 --user \"linora:$$S3_SECRET\" -X PUT http://s3:9000/linora-blobs); echo \"create bucket linora-blobs: $$code\"; [ \"$$code\" = 200 ] || [ \"$$code\" = 409 ]"]
+    networks: [internal]
+    restart: "no"
+
+  realtime:
+    <<: *hardening
+    build: { <<: *build, target: realtime }
+    depends_on: *after-migrate
+    environment:
+      <<: *blobs
+      DATABASE_URL: postgres://linora_realtime_login:${LINORA_PROD_DB_REALTIME_PASSWORD}@db:5432/linora
+      LINORA_TOKEN_KEYS_RT: ${LINORA_TOKEN_KEYS_RT:?run npm run prod:env}
+      LINORA_TOKEN_KEYS_CG: ${LINORA_TOKEN_KEYS_CG:?run npm run prod:env}
+      LINORA_TOKEN_KEYS_SVC_DOCWORKER: ${LINORA_TOKEN_KEYS_SVC_DOCWORKER:?run npm run prod:env}
+      LINORA_REALTIME_HOST: 0.0.0.0
+      LINORA_REALTIME_GATEWAYS: "2"
+      # The edge is an L7 proxy on the pinned edge subnet: the per-IP cap uses the rightmost untrusted
+      # X-Forwarded-For hop. With an L4 LB, enable PROXY protocol v2 on it instead (deploy.md).
+      LINORA_TRUSTED_PROXIES: ${LINORA_PROD_EDGE_SUBNET:-172.31.250.0/24}
+    # Reads structure sections and snapshots; only the compactors write blobs.
+    volumes:
+      - blobs:/data/blobs:ro
+    # Drain: stop accepting, commit, going_away with a spread retry (realtime.md). Give it time.
+    stop_grace_period: 30s
+    mem_limit: 1g
+    networks: [edge, internal]
+
+  api:
+    <<: *hardening
+    build: { <<: *build, target: api }
+    depends_on:
+      <<: *after-migrate
+      realtime: { condition: service_healthy }
+    environment:
+      <<: *blobs
+      DATABASE_URL: postgres://linora_api_login:${LINORA_PROD_DB_API_PASSWORD}@db:5432/linora
+      LINORA_TOKEN_KEYS_RT: ${LINORA_TOKEN_KEYS_RT}
+      LINORA_TOKEN_KEYS_SVC_API: ${LINORA_TOKEN_KEYS_SVC_API:?run npm run prod:env}
+      # The app works at http://127.0.0.1:<port>, http://localhost:<port> and, in LAN mode, each LAN host; web's
+      # CSP allows each one's socket URL. The edge serves /v1/realtime on every origin, so a browser gets its own
+      # origin's socket (ADR 0905). Callers without an allowed Origin (PAT scripts) get LINORA_REALTIME_URL; the MCP
+      # replaces it with LINORA_MCP_REALTIME_URL (ADR 0604).
+      LINORA_REALTIME_URL: ws://127.0.0.1:${LINORA_PROD_PORT:-8080}
+      LINORA_REALTIME_SAME_ORIGIN: "1"
+      LINORA_REALTIME_INTERNAL_URL: ws://realtime:8788
+      LINORA_DOCWORKER_URLS: http://docworker:8790
+      LINORA_ALLOWED_ORIGINS: http://127.0.0.1:${LINORA_PROD_PORT:-8080},http://localhost:${LINORA_PROD_PORT:-8080}${LINORA_PROD_LAN_ORIGINS:-}
+      # LAN mode only: plain-HTTP LAN origins are not secure contexts, so browsers drop Secure / __Host- cookies
+      # there. Their requests get non-Secure linora_session/linora_csrf; 127.0.0.1 and localhost keep __Host- + Secure.
+      LINORA_COOKIE_INSECURE_ORIGINS: ${LINORA_PROD_LAN_COOKIE_ORIGINS:-}
+      # X-Forwarded-For is honoured only from the edge subnet: the edge proxy and the hosted MCP (which
+      # forwards each agent's address so per-IP limits see agents, not the MCP host).
+      LINORA_TRUSTED_PROXIES: ${LINORA_PROD_EDGE_SUBNET:-172.31.250.0/24}
+      # Production default is invite (LINORA_SIGNUP_ALLOWLIST); a local prod-like stack lets anyone sign up unless .env.prod
+      # sets LINORA_PROD_SIGNUP=invite and LINORA_PROD_SIGNUP_ALLOWLIST (addresses and @domains; deploy.md).
+      LINORA_SIGNUP: ${LINORA_PROD_SIGNUP:-open}
+      LINORA_SIGNUP_ALLOWLIST: ${LINORA_PROD_SIGNUP_ALLOWLIST:-}
+    # GET .../snapshot streams the compactor's blobs from LINORA_BLOB_DIR; read-only, the API never writes them.
+    volumes:
+      - blobs:/data/blobs:ro
+    stop_grace_period: 15s
+    mem_limit: 384m
+    networks: [edge, internal]
+
+  docworker:
+    <<: *hardening
+    build: { <<: *build, target: docworker }
+    depends_on:
+      <<: *after-migrate
+      realtime: { condition: service_healthy }
+    environment:
+      <<: *blobs
+      DATABASE_URL: postgres://linora_docworker_login:${LINORA_PROD_DB_DOCWORKER_PASSWORD}@db:5432/linora
+      LINORA_TOKEN_KEYS_SVC_API: ${LINORA_TOKEN_KEYS_SVC_API}
+      LINORA_TOKEN_KEYS_SVC_DOCWORKER: ${LINORA_TOKEN_KEYS_SVC_DOCWORKER}
+      LINORA_DOCWORKER_HOST: 0.0.0.0
+      LINORA_DOCWORKER_METRICS_HOST: 0.0.0.0
+      LINORA_REALTIME_INTERNAL_URL: ws://realtime:8788
+      # LRU cap; the RSS guard restarts the process at 1.5x + 256 MiB (640 MiB), under mem_limit.
+      LINORA_DOCWORKER_MAX_BYTES: "268435456"
+    # Parses attacker-shaped documents: read-only, so it cannot rewrite other tenants' snapshots (ADR 0906).
+    volumes:
+      - blobs:/data/blobs:ro
+    mem_limit: 768m
+    networks: [internal]
+
+  # Compactor: the docworker image in job mode. It exits 75 after LINORA_COMPACTOR_MAX_JOBS jobs or above its
+  # memory cap, and the restart policy starts a fresh process (doc-workers.md).
+  compactor:
+    <<: *hardening
+    build: { <<: *build, target: docworker }
+    depends_on: *after-migrate
+    command: ["--no-strip-types", "apps/docworker/src/main.js", "--mode=compactor"]
+    environment:
+      <<: *blobs
+      DATABASE_URL: postgres://linora_compactor_login:${LINORA_PROD_DB_COMPACTOR_PASSWORD}@db:5432/linora
+      LINORA_DOCWORKER_HOST: 0.0.0.0
+      LINORA_COMPACTOR_METRICS_HOST: 0.0.0.0
+      # Claims pages up to (cap - 128 MiB) / 400 B = 335,544 nodes; compactor-large takes the bigger ones.
+      LINORA_COMPACTOR_MAX_BYTES: "268435456"
+    healthcheck:
+      test: ["CMD", "/nodejs/bin/node", "/app/healthcheck.mjs", "compactor"]
+      interval: 30s
+      timeout: 3s
+      start_period: 30s
+      start_interval: 2s
+      retries: 3
+    volumes:
+      - blobs:/data/blobs
+    stop_grace_period: 60s
+    mem_limit: 768m
+    networks: [internal]
+
+  # Large-memory compactor (ADR 0706): without it, a page whose snapshot passes the regular cap is never
+  # compacted again, and every open replays its whole tail. MIN_NODES sits below the regular ceiling, so no
+  # page size falls between the two (both may claim the overlap; the lease picks one). The 3.5 GiB cap covers
+  # MAX_NODES_PER_PAGE (8M nodes); idle RSS is ~75 MiB, the limit is reached only while compacting such a page.
+  # apps/docworker/test/compose-compactors.test.ts checks the coverage.
+  compactor-large:
+    <<: *hardening
+    build: { <<: *build, target: docworker }
+    depends_on: *after-migrate
+    command: ["--no-strip-types", "apps/docworker/src/main.js", "--mode=compactor"]
+    environment:
+      <<: *blobs
+      DATABASE_URL: postgres://linora_compactor_login:${LINORA_PROD_DB_COMPACTOR_PASSWORD}@db:5432/linora
+      LINORA_DOCWORKER_HOST: 0.0.0.0
+      LINORA_COMPACTOR_METRICS_HOST: 0.0.0.0
+      LINORA_COMPACTOR_MAX_BYTES: "3758096384"
+      LINORA_COMPACTOR_MIN_NODES: "300000"
+    healthcheck:
+      test: ["CMD", "/nodejs/bin/node", "/app/healthcheck.mjs", "compactor"]
+      interval: 30s
+      timeout: 3s
+      start_period: 30s
+      start_interval: 2s
+      retries: 3
+    volumes:
+      - blobs:/data/blobs
+    stop_grace_period: 60s
+    mem_limit: 4g
+    networks: [internal]
+
+  mcp:
+    <<: *hardening
+    build: { <<: *build, target: mcp }
+    depends_on: { api: { condition: service_healthy } }
+    environment:
+      LINORA_MCP_HOST: 0.0.0.0
+      LINORA_URL: http://api:8787
+      # The token's realtime url (LINORA_REALTIME_URL) is the browser's ws://127.0.0.1:8080, which is this container
+      # itself in here: join through the edge instead, which also keeps the per-file routing (ADR 0604).
+      LINORA_MCP_REALTIME_URL: ws://edge:8080
+      # One proxy (the edge) in front: the agent's address is one hop from the right.
+      LINORA_MCP_TRUST_PROXY: "1"
+    mem_limit: 256m
+    # Edge network only: it needs the API and nothing internal, and its calls then come from the trusted subnet.
+    networks: [edge]
+
+  web:
+    build: { <<: *build, target: web }
+    environment:
+      LINORA_WEB_HSTS: ""
+      LINORA_WEB_CONNECT_SRC: "'self' ws://127.0.0.1:${LINORA_PROD_PORT:-8080} ws://localhost:${LINORA_PROD_PORT:-8080}${LINORA_PROD_LAN_CONNECT_SRC:-}"
+    restart: unless-stopped
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 64m
+    cpus: 1
+    networks: [edge]
+
+  edge:
+    build: { <<: *build, target: edge }
+    depends_on:
+      web: { condition: service_healthy }
+      api: { condition: service_healthy }
+      realtime: { condition: service_healthy }
+      mcp: { condition: service_healthy }
+    # 127.0.0.1 only; 0.0.0.0 in LAN mode (every interface, so the .local name keeps working when DHCP changes the IP).
+    ports:
+      - "${LINORA_PROD_BIND:-127.0.0.1}:${LINORA_PROD_PORT:-8080}:8080"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/healthz"]
+      interval: 30s
+      timeout: 3s
+      start_period: 10s
+      start_interval: 2s
+      retries: 3
+    restart: unless-stopped
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 64m
+    cpus: 1
+    networks: [edge]
+
+networks:
+  # Pinned so the API and realtime can trust X-Forwarded-For from it (LINORA_TRUSTED_PROXIES).
+  edge:
+    ipam:
+      config: [{ subnet: "${LINORA_PROD_EDGE_SUBNET:-172.31.250.0/24}" }]
+  # No route out and not reachable from the edge: Postgres, S3, doc workers, compactor, metrics ports.
+  internal: { internal: true }
+
+volumes:
+  pgdata:
+  s3data:
+  blobs:
+
+secrets:
+  # Build-time root CA for TLS-intercepting proxies (empty by default).
+  extra_ca:
+    file: ${LINORA_BUILD_CA:-/dev/null}

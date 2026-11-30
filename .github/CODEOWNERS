@@ -1,0 +1,14 @@
+# Code owners review every pull request that touches their paths. The explicit entries mark the paths
+# where a change needs extra care (contracts, migrations, CI, deploy, the lockfile, auth and token keys).
+# Add a co-owner next to the maintainer when someone takes over an area (GOVERNANCE.md).
+
+*                                       @pathikdevani
+
+/shared/                                @pathikdevani
+/db/migrations/                         @pathikdevani
+/.github/                               @pathikdevani
+/.gitleaks.toml                         @pathikdevani
+/deploy/                                @pathikdevani
+/package-lock.json                      @pathikdevani
+/apps/api/src/auth/                     @pathikdevani
+/packages/server-common/src/token*.ts   @pathikdevani

@@ -1,0 +1,72 @@
+name: Bug report
+description: Something is broken or behaves differently from the docs.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. **Security vulnerabilities go to [private reporting](https://github.com/pathikdevani/linora/security/advisories/new), not here.**
+        Please remove tokens, passwords and personal data from logs before you paste them.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you saw, and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open a file with ...
+        2. Select ... and drag ...
+        3. ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit
+      description: The release tag, or `git rev-parse --short HEAD`.
+    validations:
+      required: true
+  - type: dropdown
+    id: setup
+    attributes:
+      label: How you run Linora
+      options:
+        - Prod-like stack (npm run prod:up)
+        - Dev processes (npm run dev:*)
+        - My own deployment
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and OS
+      placeholder: Chrome 158 on macOS 15, Firefox 150 on Ubuntu 24.04, ...
+  - type: input
+    id: scene
+    attributes:
+      label: Scene size
+      description: Roughly how many layers and pages, if the bug is about the canvas, sync or performance.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      multiple: true
+      options:
+        - Canvas or editor
+        - Multiplayer or sync
+        - Web app (projects, files, sign-in)
+        - API
+        - MCP
+        - Deploy or images
+        - Docs
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs, console output or screenshots
+      render: text

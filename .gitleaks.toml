@@ -1,0 +1,24 @@
+# gitleaks configuration: the default rules plus Linora's own token formats. Used by
+# .github/workflows/secret-scan.yml and for full-history scans (`gitleaks git --config .gitleaks.toml .`).
+title = "Linora"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "linora-personal-access-token"
+description = "Linora personal access token (linora_pat_ followed by 43 characters)"
+regex = '''(?:^|[^A-Za-z0-9_])(linora_pat_[A-Za-z0-9_-]{43})(?:[^A-Za-z0-9_-]|$)'''
+secretGroup = 1
+keywords = ["linora_pat_"]
+
+[[rules]]
+id = "linora-token-key"
+description = "Linora token signing key in a TOKEN_KEYS setting (kid:base64 of 32 bytes)"
+regex = '''(?i)TOKEN_KEYS[A-Z_]*\s*[=:]\s*["']?[A-Za-z0-9_.-]{1,32}:([A-Za-z0-9+/]{43}=)'''
+secretGroup = 1
+keywords = ["token_keys"]
+
+[allowlist]
+description = "Published documentation examples (AWS's SigV4 test vectors)"
+regexes = ['''AKIAIOSFODNN7EXAMPLE''', '''wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY''']
