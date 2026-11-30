@@ -4,6 +4,7 @@
   "version": "0.1.0",
   "license": "Apache-2.0",
   "type": "module",
+  "sideEffects": false,
   "description": "Cross-runtime contracts: ids, node kinds, property ids, ops, wire codec, presence, REST DTOs, MCP schemas, doc/session interfaces. No DOM, no Node APIs.",
   "exports": {
     ".": "./src/index.ts"

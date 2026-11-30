@@ -15,6 +15,7 @@ The first public release, to be tagged `v0.1.0`.
 - MCP server (`apps/mcp`) with 23 tools over stdio and Streamable HTTP, so AI agents can read and edit files as live collaborators ([setup guide](docs/guides/mcp.md)).
 - Doc workers for queries and PNG/SVG renders.
 - Container images for every tier, a prod-like Docker Compose stack (`npm run prod:env`, `npm run prod:up`), a smoke test, and deploy notes for any container platform.
+- An in-browser demo, https://pathikdevani.github.io/linora/demo/: the editor on local in-memory pages with no server, account or install, where one click loads 1M shapes or a 100-page website (`npm run build:demo`, static files).
 - Benchmarks (`npm run bench`) and a realtime load generator (`tools/loadtest`), with published results in `docs/perf` and `tools/loadtest/results`.
 - Apache-2.0 licence, DCO sign-off, and the community files: contributing guide, code of conduct, security policy, governance, issue and pull request templates.
 

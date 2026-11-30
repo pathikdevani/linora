@@ -78,6 +78,7 @@ Start with the [architecture overview](architecture/overview.md), then the [road
 | [0401](decisions/0401-sync-client-rebase-and-settlement.md) | Sync client rebase and settlement | Accepted |
 | [0402](decisions/0402-react-shell-and-panel-bindings.md) | React shell and panel bindings (engine DOM outside React, selector hook, deferred panels, framework-free FileController) | Accepted |
 | [0403](decisions/0403-web-notices-follow-reconnect.md) | Web shell: app-level notices, continuous follow, reconnect triggers, CSRF cookie names, CSP | Accepted |
+| [0404](decisions/0404-in-browser-demo.md) | In-browser demo: a separate static Vite entry (`npm run build:demo`, relative base) on local in-memory pages (`createLocalSession` per page), no API, realtime or account code; `@linorahq/shared` marked side-effect free; served at https://pathikdevani.github.io/linora/demo/ | Accepted |
 | [0410](decisions/0410-sync-settlement-retire-and-stale-verdicts.md) | Sync settlement: rebase on removed ops, retire older batches, stale dedupe verdicts | Accepted |
 | [0501](decisions/0501-remote-drag-preview-slots.md) | Remote drag preview slots in a separate shader variant | Accepted |
 | [0502](decisions/0502-engine-derives-from-doc.md) | The engine as a derived cache of the doc: paint-order positions, holes and tail layout | Accepted |

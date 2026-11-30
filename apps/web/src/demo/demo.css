@@ -1,0 +1,122 @@
+/* In-browser demo (ADR 0404): a slim banner above the editor; the editor grid fills the rest. Loaded only by
+   the demo entry, so the app's styles are unchanged. */
+
+#demo {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+}
+
+#demo > #app {
+  flex: 1;
+  min-height: 0;
+  height: auto;
+}
+
+.demo-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  min-height: 44px;
+  padding: 6px 12px 6px 16px;
+  background: #1e1e1e;
+  color: #ffffff;
+  font-size: 12px;
+}
+
+.demo-bar .logo {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+}
+
+.demo-note {
+  margin: 0;
+  color: #d9d9d9;
+}
+
+.demo-note b {
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.demo-links {
+  display: flex;
+  gap: 12px;
+}
+
+.demo-links a {
+  color: #8fd0ff;
+  text-decoration: none;
+}
+
+.demo-links a:hover,
+.demo-links a:focus-visible {
+  text-decoration: underline;
+}
+
+.demo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.demo-btn {
+  height: 30px;
+  padding: 0 14px;
+  border: 1px solid #4a4a4a;
+  border-radius: 6px;
+  background: #2c2c2c;
+  color: #ffffff;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.demo-btn:hover {
+  background: #383838;
+}
+
+.demo-btn.primary {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+.demo-btn.primary:hover {
+  background: #0b85de;
+}
+
+.demo-btn:focus-visible {
+  outline: 2px solid #8fd0ff;
+  outline-offset: 2px;
+}
+
+.demo-btn:disabled {
+  opacity: 0.55;
+  cursor: progress;
+}
+
+/* Phones and narrow windows: the canvas, its toolbar and the stats HUD; the side panels are hidden. */
+@media (max-width: 760px) {
+  #demo > #app {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  #demo #left,
+  #demo #right {
+    display: none;
+  }
+
+  .demo-actions {
+    margin-left: 0;
+  }
+
+  #demo #toolbar {
+    max-width: calc(100% - 16px);
+    overflow-x: auto;
+  }
+}

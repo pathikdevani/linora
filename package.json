@@ -27,6 +27,7 @@
     "check:licenses": "node tools/check-licenses.mjs",
     "build": "npm run build --workspaces --if-present && npm run build:server",
     "build:server": "node deploy/build.mjs",
+    "build:demo": "npm run build:demo -w @linorahq/web",
     "start:api": "node --no-strip-types --env-file-if-exists=.env dist/apps/api/src/main.js",
     "start:realtime": "node --no-strip-types --env-file-if-exists=.env dist/apps/realtime/src/main.js",
     "start:docworker": "node --no-strip-types --env-file-if-exists=.env dist/apps/docworker/src/main.js --mode=worker",

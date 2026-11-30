@@ -1,13 +1,27 @@
 // Editor chrome around the canvas for a live file: file header (rename, status pill), pages panel
 // (add, rename, reorder, delete) and presence avatars (+N, click = jump to that peer's view). All of it reads
-// the FileController's stores; none of it touches the document.
+// the FileController's stores; none of it touches the document. The pages panel also serves the in-browser
+// demo's local pages (src/demo/demoFile.ts) through PagesHost.
 
 import { memo, useLayoutEffect, useRef, useState } from 'react';
-import { canEdit } from '@linorahq/shared';
+import { canEdit, type Role } from '@linorahq/shared';
 import { errorText } from './api.ts';
 import type { FileController, FileMeta, PeersView, StatusView } from './fileController.ts';
 import { initials } from './format.ts';
+import type { ReadStore } from './store.ts';
 import { useStore } from './useStore.ts';
+
+/** What the pages panel reads and calls: a live file's FileController, or the demo's DemoFile. */
+export interface PagesHost {
+  readonly meta: ReadStore<{ readonly pages: readonly { readonly id: string; readonly name: string }[]; readonly pageId: string | null; readonly role: Role }>;
+  /** Adds a page after the last one, opens it and returns its id (the panel starts renaming it). */
+  addPage(): Promise<string>;
+  openPage(id: string): Promise<void>;
+  renamePage(id: string, name: string): Promise<void>;
+  movePage(id: string, to: number): Promise<void>;
+  deletePage(id: string): Promise<void>;
+  toast(msg: string): void;
+}
 
 const selectFile = (m: FileMeta) => m.file;
 const selectRole = (m: FileMeta) => m.role;
@@ -86,7 +100,7 @@ export const FileHead = memo(function FileHead({ ctl }: { ctl: FileController })
   );
 });
 
-export const PagesPanel = memo(function PagesPanel({ ctl }: { ctl: FileController }) {
+export const PagesPanel = memo(function PagesPanel({ ctl }: { ctl: PagesHost }) {
   const { pages, pageId, role } = useStore(ctl.meta);
   const [editing, setEditing] = useState<string | null>(null);
   const editable = canEdit(role);

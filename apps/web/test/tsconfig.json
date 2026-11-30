@@ -5,5 +5,6 @@
     "jsx": "react-jsx",
     "types": ["node"]
   },
-  "include": ["."]
+  // vite-env.d.ts: the demo tests reach the editor's sources through types, and its font URLs are Vite `?url` imports
+  "include": [".", "../src/vite-env.d.ts"]
 }

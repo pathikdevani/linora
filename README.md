@@ -2,7 +2,7 @@
 
 Linora is a fast, open-source design tool: a WebGL canvas, realtime multiplayer, Postgres persistence and an MCP server so AI agents can draw with you.
 
-**Website and docs:** [pathikdevani.github.io/linora](https://pathikdevani.github.io/linora/)
+**Website and docs:** [pathikdevani.github.io/linora](https://pathikdevani.github.io/linora/) · **[Try it in your browser](https://pathikdevani.github.io/linora/demo/)** (no install, no account)
 
 > **Status: alpha.** Linora runs end to end and is self-hosted only (there is no hosted service). Expect rough edges and breaking changes in 0.x releases; the [CHANGELOG](CHANGELOG.md) lists every one.
 

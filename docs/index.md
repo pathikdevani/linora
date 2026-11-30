@@ -6,9 +6,7 @@ Linora is a fast, open-source design tool: a WebGL canvas, realtime multiplayer,
 
 It is **alpha** and **self-hosted**: you run every tier on your own machine with Docker, built from source. There is no hosted service. Linora is free software under the [Apache-2.0](../LICENSE) licence.
 
-<!-- DEMO: switch this on when the in-browser demo ships at demo/ (.github/workflows/pages.yml copies it into the site).
-- **[Try it in your browser](https://pathikdevani.github.io/linora/demo/)**: the canvas running entirely in your browser, with no server and no account.
--->
+**[Try it in your browser](https://pathikdevani.github.io/linora/demo/):** the editor running entirely in your browser, with no install, no server and no account (nothing is saved). One click loads 1M shapes or a 100-page website.
 
 ## Get started
 - **[Quickstart](../README.md#quickstart):** clone the repo and start the whole stack with Docker in a few commands.
