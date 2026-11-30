@@ -5,7 +5,9 @@ All notable changes to Linora are recorded here. The format follows [Keep a Chan
 Contracts keep their own counters as well: `PROTOCOL_VERSION` (realtime wire format), `DOC_RULES_VERSION` (document rules), the additive-only `/v1` API, and forward-only database migrations.
 
 ## [Unreleased]
-The first public release, to be tagged `v0.1.0`.
+
+## [0.1.0] - 2026-11-30
+The first public release.
 
 ### Added
 - WebGL2 canvas: rectangles, ellipses, polygons, stars, lines, arrows, pencil paths, text (edited in place) and frames with device presets; layers panel with drag and drop; properties panel; per-user undo and redo.
@@ -19,4 +21,5 @@ The first public release, to be tagged `v0.1.0`.
 - Benchmarks (`npm run bench`) and a realtime load generator (`tools/loadtest`), with published results in `docs/perf` and `tools/loadtest/results`.
 - Apache-2.0 licence, DCO sign-off, and the community files: contributing guide, code of conduct, security policy, governance, issue and pull request templates.
 
-[Unreleased]: https://github.com/pathikdevani/linora/commits/main
+[Unreleased]: https://github.com/pathikdevani/linora/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/pathikdevani/linora/releases/tag/v0.1.0

@@ -10,3 +10,6 @@ dist-demo/
 .data/
 .playwright-mcp/
 .backups/
+# Local agent memory and personal agent instructions; they stay on the machine, never in commits
+.claude/memory/
+CLAUDE.local.md
