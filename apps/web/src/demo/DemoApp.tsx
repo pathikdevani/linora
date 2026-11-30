@@ -22,7 +22,7 @@ const Banner = memo(function Banner({ file }: { file: DemoFile | null }) {
     <header className="demo-bar">
       <span className="logo" aria-hidden="true" />
       <p className="demo-note">
-        <b>Demo:</b> runs entirely in your browser; nothing is saved.
+        <b>Alpha demo:</b> runs entirely in your browser; nothing is saved.
       </p>
       <nav className="demo-links" aria-label="Linora">
         <a href={REPO_URL} target="_blank" rel="noopener noreferrer">

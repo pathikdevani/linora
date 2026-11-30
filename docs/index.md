@@ -1,10 +1,12 @@
 # Linora
 
-Linora is a fast, open-source design tool: a WebGL canvas, realtime multiplayer, Postgres persistence and an MCP server so AI agents can draw with you.
+Linora is a fast, open-source alternative to Figma and Penpot: a WebGL canvas, realtime multiplayer, Postgres persistence and an MCP server so AI agents can draw with you.
 
 ![The Linora editor: 100 generated website pages (16,655 layers) on the canvas, with the performance panel showing 60 fps at 0.3 ms of CPU per frame](assets/screenshot.png)
 
-It is **alpha** and **self-hosted**: you run every tier on your own machine with Docker, built from source. There is no hosted service. Linora is free software under the [Apache-2.0](../LICENSE) licence.
+**Alpha:** Linora is early. Drawing and editing, realtime multiplayer, Postgres persistence and the MCP server work today; many features are still to be built, such as images, gradients, components and styles, auto layout and version history ([roadmap](ROADMAP.md)). Expect breaking changes, and please don't use it for important work yet.
+
+It is **self-hosted**: you run every tier on your own machine with Docker, built from source. There is no hosted service. Linora is free software under the [Apache-2.0](../LICENSE) licence.
 
 **[Try it in your browser](https://pathikdevani.github.io/linora/demo/):** the editor running entirely in your browser, with no install, no server and no account (nothing is saved). One click loads 1M shapes or a 100-page website.
 
@@ -30,3 +32,5 @@ It is **alpha** and **self-hosted**: you run every tier on your own machine with
 - [Contributing](../CONTRIBUTING.md): setup, the gates every pull request passes, ADRs and the DCO sign-off.
 - [Code of conduct](../CODE_OF_CONDUCT.md) and [governance](../GOVERNANCE.md).
 - [Security policy](../SECURITY.md): report vulnerabilities privately, never in a public issue.
+
+<sub>Linora is not affiliated with or endorsed by Figma, Inc. or Kaleidos (Penpot). Figma and Penpot are trademarks of their respective owners.</sub>

@@ -1,10 +1,10 @@
 # Linora
 
-Linora is a fast, open-source design tool: a WebGL canvas, realtime multiplayer, Postgres persistence and an MCP server so AI agents can draw with you.
+Linora is a fast, open-source alternative to Figma and Penpot: a WebGL canvas, realtime multiplayer, Postgres persistence and an MCP server so AI agents can draw with you.
+
+> **Alpha:** Linora is early. Drawing and editing, realtime multiplayer, Postgres persistence and the MCP server work today, but many features are still to be built, for example images, gradients, frame clipping on the canvas, curved paths and SVG import, components and styles, auto layout, right-to-left text and version history. Expect breaking changes in 0.x releases (the [CHANGELOG](CHANGELOG.md) lists every one), and please don't use it for important work yet. See the [roadmap](docs/ROADMAP.md). Linora is self-hosted only; there is no hosted service.
 
 **Website and docs:** [pathikdevani.github.io/linora](https://pathikdevani.github.io/linora/) · **[Try it in your browser](https://pathikdevani.github.io/linora/demo/)** (no install, no account)
-
-> **Status: alpha.** Linora runs end to end and is self-hosted only (there is no hosted service). Expect rough edges and breaking changes in 0.x releases; the [CHANGELOG](CHANGELOG.md) lists every one.
 
 ![The Linora editor: 100 generated website pages (16,655 layers) on the canvas, with the performance panel showing 60 fps at 0.3 ms of CPU per frame](docs/assets/screenshot.png)
 
@@ -85,4 +85,4 @@ Start with the [architecture overview](docs/architecture/overview.md), then the 
 [Apache-2.0](LICENSE). Copyright 2026 The Linora Authors; see [NOTICE](NOTICE). Third-party software and the bundled Inter font keep their own licences: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ## Trademarks
-The licence grants no rights to the Linora name. Figma is a trademark of Figma, Inc. Linora is not affiliated with Figma, Inc.
+The licence grants no rights to the Linora name. Linora is not affiliated with or endorsed by Figma, Inc. or Kaleidos (Penpot). Figma and Penpot are trademarks of their respective owners.
