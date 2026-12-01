@@ -15,12 +15,12 @@ ARG RUNTIME=gcr.io/distroless/nodejs26-debian13:nonroot
 ARG NGINX=nginxinc/nginx-unprivileged:1.29-alpine
 ARG POSTGRES=postgres:18-alpine
 
-# ---- manifests: package.json files and the lockfile only, so the npm layers below stay cached until a
+# ---- manifests: package.json files, the lockfile and .npmrc only, so the npm layers below stay cached until a
 # dependency changes (this stage reruns on any source change, but its output is identical).
 FROM node:${NODE_VERSION}-trixie-slim AS manifests
 WORKDIR /src
 COPY . .
-RUN mkdir /out && cp package.json package-lock.json /out/ \
+RUN mkdir /out && cp package.json package-lock.json .npmrc /out/ \
  && for p in shared packages/* apps/*; do mkdir -p "/out/$p" && cp "$p/package.json" "/out/$p/"; done
 
 # ---- deps: every dependency, dev included, for the builds. Only fsevents (macOS) has an install script.
