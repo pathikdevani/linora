@@ -4,7 +4,7 @@
 
 import { createReadStream, existsSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
-import { extname, join, resolve, sep } from 'node:path';
+import { extname, resolve, sep } from 'node:path';
 
 const TYPES: Record<string, string> = {
   '.html': 'text/html; charset=utf-8',
@@ -54,13 +54,18 @@ export async function serveBuilds(mounts: Record<string, string>, port: number, 
       return;
     }
     const { root } = mount;
-    // resolve() gives an absolute, normalized path; it must stay inside the mount's root
+    // resolve() gives an absolute, normalized path; it must stay inside the mount's root. Checked again after a
+    // directory gets its index.html, so every path that reaches the file system has passed the check.
     let file = resolve(root, rest.join('/') || 'index.html');
     if (!file.startsWith(root + sep)) {
       res.writeHead(403, headers).end('forbidden');
       return;
     }
-    if (existsSync(file) && statSync(file).isDirectory()) file = join(file, 'index.html');
+    if (existsSync(file) && statSync(file).isDirectory()) file = resolve(file, 'index.html');
+    if (!file.startsWith(root + sep)) {
+      res.writeHead(403, headers).end('forbidden');
+      return;
+    }
     if (!existsSync(file)) {
       res.writeHead(404, headers).end('not found');
       return;

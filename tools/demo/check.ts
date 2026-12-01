@@ -98,13 +98,18 @@ function serve(): Promise<Server> {
       res.writeHead(404, { 'content-type': 'text/plain' }).end('not found');
       return;
     }
-    // resolve() gives an absolute, normalized path; it must stay inside root (no "..", no absolute rel)
+    // resolve() gives an absolute, normalized path; it must stay inside root (no "..", no absolute rel). Checked
+    // again after a directory gets its index.html, so every path that reaches the file system has passed the check.
     let file = resolve(root, rel || 'index.html');
     if (!file.startsWith(root + sep)) {
       res.writeHead(403).end();
       return;
     }
-    if (existsSync(file) && statSync(file).isDirectory()) file = join(file, 'index.html');
+    if (existsSync(file) && statSync(file).isDirectory()) file = resolve(file, 'index.html');
+    if (!file.startsWith(root + sep)) {
+      res.writeHead(403).end();
+      return;
+    }
     if (!existsSync(file)) {
       res.writeHead(404, { 'content-type': 'text/plain' }).end('not found');
       return;

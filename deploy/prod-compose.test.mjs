@@ -2,7 +2,7 @@
 // blob access and metrics exposure it needs, and `prod:env --force` never replaces the secrets of a stack with data.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { chmodSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync } from 'node:fs';
+import { chmodSync, closeSync, fchmodSync, fstatSync, mkdtempSync, openSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { DEFAULT_PROD_PROJECT, forceBlocker, prodProject, readIfExists, writeSecretFile } from './prod-env.mjs';
@@ -98,6 +98,17 @@ test('prod:env --force is refused while the project has volumes, or when Docker 
   assert.match(forceBlocker('p', () => null), /cannot ask Docker/);
 });
 
+/** Runs `fn` on an open descriptor of `path` (mode checks through the descriptor, not a second lookup by path). */
+function withFd(path, fn) {
+  const fd = openSync(path, 'r');
+  try {
+    return fn(fd);
+  } finally {
+    closeSync(fd);
+  }
+}
+const modeOf = (path) => withFd(path, (fd) => fstatSync(fd).mode & 0o777);
+
 test('prod:env writes secrets without a check-then-write race: exclusive create, atomic replace, always 0600', () => {
   const dir = mkdtempSync(join(tmpdir(), 'linora-prod-env-'));
   try {
@@ -105,15 +116,15 @@ test('prod:env writes secrets without a check-then-write race: exclusive create,
     assert.equal(readIfExists(f), null);
     writeSecretFile(f, 'A=1\n');
     assert.equal(readIfExists(f), 'A=1\n');
-    assert.equal(statSync(f).mode & 0o777, 0o600);
+    assert.equal(modeOf(f), 0o600);
     // a file that appeared after the read is never overwritten by a create
     assert.throws(() => writeSecretFile(f, 'B=2\n'), { code: 'EEXIST' });
     assert.equal(readFileSync(f, 'utf8'), 'A=1\n');
     // --force: replaced through a temp file and a rename; the new file is 0600 whatever the old mode was
-    chmodSync(f, 0o644);
+    withFd(f, (fd) => fchmodSync(fd, 0o644));
     writeSecretFile(f, 'C=3\n', true);
     assert.equal(readFileSync(f, 'utf8'), 'C=3\n');
-    assert.equal(statSync(f).mode & 0o777, 0o600);
+    assert.equal(modeOf(f), 0o600);
     assert.deepEqual(readdirSync(dir), ['.env.prod'], 'no temp file left behind');
     chmodSync(dir, 0o500);
     if (process.getuid?.() !== 0) assert.throws(() => writeSecretFile(f, 'D=4\n', true), { code: 'EACCES' });
