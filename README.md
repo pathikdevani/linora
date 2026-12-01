@@ -76,6 +76,8 @@ Start with the [architecture overview](docs/architecture/overview.md), then the 
 | Deploy | `deploy`, `docker-compose.prod.yml` | [deploy](docs/ops/deploy.md), [build](docs/ops/build.md) |
 
 ## Community
+- New contributors: start with a [good first issue](https://github.com/pathikdevani/linora/labels/good%20first%20issue).
+- [Discussions](https://github.com/pathikdevani/linora/discussions): questions in [Q&A](https://github.com/pathikdevani/linora/discussions/categories/q-a), feature ideas in [Ideas](https://github.com/pathikdevani/linora/discussions/categories/ideas), and show and tell.
 - [Contributing](CONTRIBUTING.md): setup, gates, ADRs and the DCO sign-off.
 - [Code of conduct](CODE_OF_CONDUCT.md) and [governance](GOVERNANCE.md).
 - [Security policy](SECURITY.md): report vulnerabilities privately, never in a public issue.

@@ -29,6 +29,8 @@ It is **self-hosted**: you run every tier on your own machine with Docker, built
 - [Changelog](../CHANGELOG.md): changes per release, with upgrade notes.
 
 ## Contribute
+- [Good first issues](https://github.com/pathikdevani/linora/labels/good%20first%20issue): small, well-described tasks to start with.
+- [Discussions](https://github.com/pathikdevani/linora/discussions): ask questions (Q&A), propose features (Ideas) and show what you made.
 - [Contributing](../CONTRIBUTING.md): setup, the gates every pull request passes, ADRs and the DCO sign-off.
 - [Code of conduct](../CODE_OF_CONDUCT.md) and [governance](../GOVERNANCE.md).
 - [Security policy](../SECURITY.md): report vulnerabilities privately, never in a public issue.

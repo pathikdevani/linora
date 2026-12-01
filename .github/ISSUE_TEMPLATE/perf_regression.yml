@@ -1,6 +1,6 @@
 name: Performance regression
 description: Frame rate, GPU time, memory, latency or load-test numbers got worse.
-labels: [performance]
+labels: ["type: perf"]
 body:
   - type: markdown
     attributes:

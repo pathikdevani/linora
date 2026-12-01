@@ -2,7 +2,13 @@ blank_issues_enabled: false
 contact_links:
   - name: Report a security vulnerability
     url: https://github.com/pathikdevani/linora/security/advisories/new
-    about: Report privately through GitHub. Never open a public issue for a vulnerability.
+    about: Report privately through GitHub (see SECURITY.md). Never open a public issue for a vulnerability.
   - name: Ask a question
-    url: https://github.com/pathikdevani/linora/discussions
-    about: Questions, ideas and show-and-tell go to GitHub Discussions.
+    url: https://github.com/pathikdevani/linora/discussions/categories/q-a
+    about: Setup, how something works, or "is this a bug?" go to Q&A in GitHub Discussions.
+  - name: Discuss an idea
+    url: https://github.com/pathikdevani/linora/discussions/categories/ideas
+    about: Open-ended feature ideas start in Ideas; a concrete proposal can be a feature request instead.
+  - name: Find something to work on
+    url: https://github.com/pathikdevani/linora/labels/good%20first%20issue
+    about: Good first issues are small, described tasks for new contributors.

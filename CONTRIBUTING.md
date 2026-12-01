@@ -2,6 +2,12 @@
 
 Thanks for helping. Linora is alpha, so the fastest way to a merged change is to open an issue or a discussion first for anything bigger than a bug fix.
 
+## Where to start
+- **[Good first issues](https://github.com/pathikdevani/linora/labels/good%20first%20issue):** small tasks, each with the files to look at, how to test it and when it is done. Comment on one before you start, so two people don't take the same one.
+- **[Help wanted](https://github.com/pathikdevani/linora/labels/help%20wanted):** bigger pieces from the [roadmap](docs/ROADMAP.md). Share a short plan in the issue before you write code.
+- **[Discussions](https://github.com/pathikdevani/linora/discussions):** questions go to [Q&A](https://github.com/pathikdevani/linora/discussions/categories/q-a), feature ideas to [Ideas](https://github.com/pathikdevani/linora/discussions/categories/ideas). Bugs are issues; security problems go to [private reporting](SECURITY.md).
+- **Labels:** `area: ...` names the part of the code, `type: ...` the kind of change, and `size: S` or `size: M` roughly how long it takes a newcomer (a few hours, or about a day).
+
 ## Ground rules
 - **Fork and open a pull request** against `main`. (The maintainer pushes some changes straight to `main`; those are signed off too.)
 - **Sign off every commit** under the [Developer Certificate of Origin](#developer-certificate-of-origin-dco). No CLA.
