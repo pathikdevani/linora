@@ -52,12 +52,13 @@ Start with the [architecture overview](architecture/overview.md), then the [road
 | [0026](decisions/0026-product-name-linora.md) | Product name: Linora; public repo github.com/pathikdevani/linora; website on GitHub Pages, no custom domain; the rename runs in steps | Accepted (public repo and website added by amendment; rename finished by 0028) |
 | [0027](decisions/0027-license-apache-2-0-and-dco.md) | Licence Apache-2.0 and DCO sign-off, no CLA; no paid or hosted offering for now | Accepted |
 | [0028](decisions/0028-internal-names-without-shims-and-migration-baseline-reset.md) | Internal names use linora with no compatibility code; migrations 0001-0005 reset once before 0.1.0 | Accepted |
-| [0101](decisions/0101-restore-op-and-tombstones.md) | RESTORE op and tombstones (undo of another client's delete) | Accepted |
+| [0101](decisions/0101-restore-op-and-tombstones.md) | RESTORE op and tombstones (undo of another client's delete) | Accepted (DELETE's inverse superseded by 0107) |
 | [0102](decisions/0102-doc-core-storage-details.md) | Document core storage details | Accepted |
 | [0103](decisions/0103-bulk-transform-and-geometry-ops.md) | Bulk geometry ops: TRANSFORM (relative translate) and SET_GEOMETRY | Accepted |
 | [0104](decisions/0104-run-length-id-map.md) | Run-length id map (memory E2, doc part) | Accepted |
 | [0105](decisions/0105-bounded-queries.md) | Bounded queries: linear-time name regex, find/toSvg budgets, XML-safe text | Accepted |
 | [0106](decisions/0106-paint-views-follow-table-growth.md) | NodeColumns paint views follow intern-table growth (fixes empty shapes after reload) | Accepted |
+| [0107](decisions/0107-delete-inverse-restore-blocks-per-parent.md) | DELETE inverse: RESTORE blocks per parent, in sibling order (fast delete and undo of millions of nodes) | Accepted |
 | [0201](decisions/0201-realtime-threads-rings-backpressure.md) | Realtime threads, rings, connection and send-buffer limits | Accepted |
 | [0202](decisions/0202-dedupe-retry-floor-ordering.md) | Dedupe, retry floor and ordering guarantees | Accepted |
 | [0203](decisions/0203-presence-interest-management.md) | Presence interest management: per-recipient frames, viewport filtering, follow, idle suppression | Accepted |

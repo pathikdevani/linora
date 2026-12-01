@@ -9,6 +9,7 @@ import {
   GEOMETRY_FIELDS,
   KIND_MASK,
   MAX_COORD,
+  MAX_MESSAGE_BYTES,
   MAX_NODES_PER_PAGE,
   NodeFlag,
   NodeKind,
@@ -87,6 +88,14 @@ for (const p of [Prop.TEXT, Prop.FONT_SIZE, Prop.FONT_WEIGHT, Prop.TEXT_ALIGN, P
 
 const KIND_BIT_TEXT = NodeKind.TEXT;
 const KIND_BIT_PATH = NodeKind.PATH;
+
+/**
+ * A DELETE's inverse groups the deleted roots by parent into RESTORE blocks of about this many nodes, so
+ * undoing a delete of millions of nodes costs a few hundred blocks instead of one block per root.
+ */
+const RESTORE_BLOCK_NODES = 10_000;
+/** A RESTORE block above this size is split in two (text and points make nodes large): each one fits a message. */
+const RESTORE_BLOCK_BYTES = MAX_MESSAGE_BYTES / 4;
 
 /** Prop ids written as snapshot columns, in id order (unknown ids are merged in by id). */
 const KNOWN_COLUMNS: readonly number[] = [
@@ -1224,15 +1233,12 @@ export class Doc implements DocCore {
       }
       case OpKind.DELETE: {
         const ids = Array.from(new Set(op.ids)).sort((a, b) => a - b);
-        const undo: Op[] = [];
+        const undo = wantInverse ? this.restoreOps(ids) : null;
         for (const id of ids) {
           const h = this.handleOf(id);
-          if (h < 0) continue;
-          if (wantInverse) undo.push({ k: OpKind.RESTORE, block: this.encodeBlockFrom([h], this.idOf(this.parent[h]), null) });
-          this.deleteSubtree(h);
+          if (h >= 0) this.deleteSubtree(h);
         }
-        undo.reverse();
-        return wantInverse ? undo : null;
+        return undo;
       }
       case OpKind.CREATE_BULK:
       case OpKind.RESTORE: {
@@ -1391,6 +1397,9 @@ export class Doc implements DocCore {
       if (c > hi) hi = c;
     }
     if (single) this.ids.reserve(c0, lo, hi, n);
+    // roots are linked starting from the previous root: blocks list their roots in sibling order, so a
+    // block of roots between existing siblings costs O(n + gaps), not a walk from the end per root
+    let prevRoot = -1;
     for (let i = 0; i < n; i++) {
       const h = this.allocHandle();
       handles[i] = h;
@@ -1402,7 +1411,10 @@ export class Doc implements DocCore {
       this.setKeyBytes(h, bytes, blk.keyStart[i], blk.keyLen[i]);
       this.nodeCount++;
       const r = blk.parentRef[i];
-      this.link(h, r === 0 ? parentHandle : handles[r - 1], -1);
+      if (r === 0) {
+        this.link(h, parentHandle, prevRoot);
+        prevRoot = h;
+      } else this.link(h, handles[r - 1], -1);
     }
     this.applyColumns(bytes, blk.colStart, blk.end, handles, n);
     for (let i = 0; i < n; i++) this.markCreated(handles[i]);
@@ -1453,6 +1465,70 @@ export class Doc implements DocCore {
   // ---------------------------------------------------------------- encoding
 
   /**
+   * RESTORE ops undoing a DELETE of `ids` (unique, ascending), encoded before the delete. A listed node
+   * under another listed node travels in that node's block. The other roots are grouped by parent, in
+   * sibling order, into blocks of about RESTORE_BLOCK_NODES nodes, listed in sibling order too: each
+   * restored root then links next to the one before it (insertBlock), so undo is linear.
+   */
+  private restoreOps(ids: readonly NodeId[]): Op[] {
+    const hs: Handle[] = [];
+    for (const id of ids) {
+      const h = this.handleOf(id);
+      if (h >= 0) hs.push(h);
+    }
+    let roots = hs;
+    if (hs.length > 1) {
+      const listed = new Uint8Array(this.hwm);
+      for (const h of hs) listed[h] = 1;
+      roots = hs.filter((h) => {
+        for (let a = this.parent[h]; a > 0; a = this.parent[a]) if (listed[a]) return false;
+        return true;
+      });
+    }
+    const byParent = new Map<Handle, Handle[]>();
+    for (const h of roots) {
+      const p = this.parent[h];
+      const g = byParent.get(p);
+      if (g) g.push(h);
+      else byParent.set(p, [h]);
+    }
+    const out: Op[] = [];
+    for (const [p, group] of byParent) {
+      // ids usually follow sibling order (new layers go on top); sort only when they do not
+      for (let i = 1; i < group.length; i++) {
+        if (this.cmpNodes(group[i - 1], group[i]) > 0) {
+          group.sort((a, b) => this.cmpNodes(a, b));
+          break;
+        }
+      }
+      const pid = this.idOf(p);
+      let start = 0;
+      let nodes = 0;
+      for (let i = 0; i < group.length; i++) {
+        for (let h = group[i]; h >= 0; h = this.nextPreorder(h, group[i], true)) nodes++;
+        if (nodes >= RESTORE_BLOCK_NODES || i === group.length - 1) {
+          this.pushRestore(group.slice(start, i + 1), pid, out);
+          start = i + 1;
+          nodes = 0;
+        }
+      }
+    }
+    return out;
+  }
+
+  /** One RESTORE of `roots` (siblings under `parentId`), halved until each block fits RESTORE_BLOCK_BYTES. */
+  private pushRestore(roots: Handle[], parentId: NodeId, out: Op[]): void {
+    const block = this.encodeBlockFrom(roots, parentId, null);
+    if (block.length <= RESTORE_BLOCK_BYTES || roots.length === 1) {
+      out.push({ k: OpKind.RESTORE, block });
+      return;
+    }
+    const mid = roots.length >> 1;
+    this.pushRestore(roots.slice(0, mid), parentId, out);
+    this.pushRestore(roots.slice(mid), parentId, out);
+  }
+
+  /**
    * Encodes subtrees as a node block. `roots` are live handles (disjoint subtrees) in output order;
    * rootParent is written as given. `remap` (encodeSubtrees) supplies fresh ids, root keys and a root
    * offset; null keeps original ids and keys (snapshots, DELETE inverses).
@@ -1480,15 +1556,9 @@ export class Doc implements DocCore {
     w.u8(BLOCK_VERSION);
     w.varuint(n);
     w.varuint(rootParent);
-    // positions for parent refs: handle -> 1-based position (transient)
-    const pos = new Int32Array(this.hwm);
     const isRoot = roots.length === 1 ? null : new Set(roots);
     const ids = new Float64Array(n);
-    for (let i = 0; i < n; i++) {
-      const h = order[i];
-      pos[h] = i + 1;
-      ids[i] = remap ? remap.newId() : this.idOf(h);
-    }
+    for (let i = 0; i < n; i++) ids[i] = remap ? remap.newId() : this.idOf(order[i]);
     let prev = 0;
     for (let i = 0; i < n; i++) {
       w.varuint(i === 0 ? ids[i] : idDeltaZigzag(prev, ids[i]));
@@ -1498,11 +1568,29 @@ export class Doc implements DocCore {
     for (let i = 0; i < n; i++) w.buf[w.len++] = this.kindFlags[order[i]] & KIND_MASK;
     let rootIdx = 0;
     const rootFlags = new Uint8Array(n);
+    // parent refs (1-based positions, 0 for a root). In pre-order a node's parent is on the path from its
+    // root, kept as a stack: no handle-sized position map per block (a DELETE inverse writes many blocks).
+    let pathH = new Int32Array(32);
+    let pathPos = new Int32Array(32);
+    let depth = 0;
     for (let i = 0; i < n; i++) {
       const h = order[i];
-      const root = isRoot ? isRoot.has(h) : i === 0;
-      if (root) rootFlags[i] = 1;
-      w.varuint(root ? 0 : pos[this.parent[h]]);
+      let ref = 0;
+      if (isRoot ? isRoot.has(h) : i === 0) {
+        rootFlags[i] = 1;
+        depth = 0;
+      } else {
+        const p = this.parent[h];
+        while (depth > 0 && pathH[depth - 1] !== p) depth--;
+        if (depth > 0) ref = pathPos[depth - 1];
+      }
+      if (depth === pathH.length) {
+        pathH = resized(pathH, depth * 2);
+        pathPos = resized(pathPos, depth * 2);
+      }
+      pathH[depth] = h;
+      pathPos[depth++] = i + 1;
+      w.varuint(ref);
     }
     for (let i = 0; i < n; i++) {
       const h = order[i];

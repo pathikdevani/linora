@@ -3,8 +3,8 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { ByteWriter, NodeKind, OpKind, Prop, ROOT_ID, Reject, makeNodeId, writeOps, type Op } from '@linorahq/shared';
-import { createBatchScan, createDoc, scanBatch, structIndexFactory } from '../src/index.ts';
+import { ByteWriter, MAX_MESSAGE_BYTES, NodeKind, OpKind, Prop, ROOT_ID, Reject, makeNodeId, writeOps, type NodeId, type Op } from '@linorahq/shared';
+import { createBatchScan, createDoc, decodeBlock, generateShapes, scanBatch, structIndexFactory } from '../src/index.ts';
 import { TOMBSTONE_RETAIN_SEQS } from '../src/rules.ts';
 import { bytesEqual } from './helpers.ts';
 import type { Doc } from '../src/doc.ts';
@@ -90,6 +90,54 @@ test('restoring a foreign id that was never deleted is rejected; own ids are fin
     // Alice may "restore" her own never-deleted counter (it is a fresh create in her id space)
     assert.deepEqual(w.send(ALICE, ops).verdicts, [0]);
   }
+});
+
+test('DELETE of many nodes: its inverse is a few RESTORE blocks per parent, each fits a message, and undo is exact', () => {
+  const w = world();
+  const id = (c: number) => makeNodeId(ALICE, c);
+  const [shapes, texts, swapped, sub, subKid, late, early] = [id(1), id(2), id(3), id(4), id(5), id(6), id(7)];
+  const frameOp = (fid: NodeId, key: string): Op => ({ k: OpKind.CREATE, id: fid, kind: NodeKind.FRAME, parent: ROOT_ID, key, props: [{ p: Prop.W, v: 100 }] });
+  w.send(ALICE, [frameOp(shapes, 'a0'), frameOp(texts, 'a1'), frameOp(swapped, 'a2')]);
+  // 25,000 rects in one frame, then a frame with a child after them
+  const g = generateShapes(25_000, { client: ALICE, firstCounter: 1000, parent: shapes, mix: 'rect' });
+  assert.deepEqual(w.send(ALICE, g.blocks.map((block) => ({ k: OpKind.CREATE_BULK, block }))).verdicts, g.blocks.map(() => 0));
+  const lastRect = w.doc.children(shapes).at(-1)!;
+  w.send(ALICE, [
+    { k: OpKind.CREATE, id: sub, kind: NodeKind.FRAME, parent: shapes, key: w.doc.keyBetween(shapes, lastRect, null), props: [] },
+    { k: OpKind.CREATE, id: subKid, kind: NodeKind.RECT, parent: sub, key: 'a0', props: [] },
+  ]);
+  // 40 texts of 60 KB: 2.4 MB under one parent, more than one block may carry
+  const textIds: NodeId[] = [];
+  let key: string | null = null;
+  for (let i = 0; i < 40; i++) {
+    const tid = id(100 + i);
+    key = w.doc.keyBetween(texts, i ? textIds[i - 1] : null, null);
+    w.send(ALICE, [{ k: OpKind.CREATE, id: tid, kind: NodeKind.TEXT, parent: texts, key, props: [{ p: Prop.TEXT, v: String.fromCharCode(97 + (i % 26)).repeat(60_000) }] }]);
+    textIds.push(tid);
+  }
+  // ids against sibling order: the later id sorts first
+  w.send(ALICE, [
+    { k: OpKind.CREATE, id: late, kind: NodeKind.RECT, parent: swapped, key: 'a1', props: [] },
+    { k: OpKind.CREATE, id: early, kind: NodeKind.RECT, parent: swapped, key: 'a0', props: [] },
+  ]);
+  const before = state(w.doc);
+  const rects = w.doc.children(shapes).filter((x) => x !== sub);
+  // subKid is listed under its listed parent: it travels in sub's block
+  const del = w.send(BOB, [{ k: OpKind.DELETE, ids: [...rects, sub, subKid, ...textIds, late, early] }]);
+  assert.deepEqual(del.verdicts, [0]);
+  const blocks = del.inverse.map((op) => (op.k === OpKind.RESTORE ? op.block : assert.fail('not a RESTORE')));
+  let nodes = 0;
+  for (const b of blocks) {
+    assert.ok(b.length <= MAX_MESSAGE_BYTES / 4, `block of ${b.length} B`);
+    nodes += decodeBlock(b).nodes.length;
+  }
+  assert.equal(nodes, 25_000 + 2 + 40 + 2);
+  assert.ok(blocks.length >= 3 + 2 + 1 && blocks.length <= 10, `${blocks.length} blocks`);
+  // roots are written in sibling order
+  const under = blocks.map((b) => decodeBlock(b)).filter((b) => b.rootParent === swapped);
+  assert.deepEqual(under.map((b) => b.nodes.map((n) => n.id)), [[early, late]]);
+  assert.deepEqual(w.send(BOB, del.inverse).verdicts, blocks.map(() => 0));
+  assert.ok(bytesEqual(state(w.doc), before), 'undo brings back the exact page');
 });
 
 test('restoring after the tombstone left the retention window is rejected', () => {

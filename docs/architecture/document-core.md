@@ -69,7 +69,7 @@ Ops apply in order and `apply` never throws. With `origin: 'local'` each op full
 |---|---|---|
 | CREATE | kind creatable; `clientOf(id) === client`; key valid; props valid and applicable (no PARENT_INDEX); id unused; parent exists and is a container; node limit | DELETE [id] |
 | SET | node exists; props applicable to the kind; values within range; PARENT_INDEX: not ROOT, at most one, key valid, parent exists, is a container, no cycle | SET of previous values |
-| DELETE | ROOT not listed; at least one listed id exists (missing ones skipped) | RESTORE per deleted root |
+| DELETE | ROOT not listed; at least one listed id exists (missing ones skipped) | RESTORE blocks of the deleted roots, per parent in sibling order, up to ~10,000 nodes and 1 MiB each (ADR 0107) |
 | CREATE_BULK | block validates (framing, per node as CREATE, in-block parents are containers); ids unused and unique; node limit; all-or-nothing | DELETE of block roots |
 | RESTORE | as CREATE_BULK, but another client's ids must be restorable tombstones (ADR 0101) | DELETE of block roots |
 | TRANSFORM | ids strictly ascending, ROOT not listed, \|dx\|, \|dy\| <= 2·MAX_COORD; at least one listed id exists (missing ones skipped). x/y += (dx, dy), f32-rounded, clamped to ±MAX_COORD (ADR 0103) | SET_GEOMETRY {x, y} of the old values (exact); the UndoStack sends TRANSFORM(-dx, -dy) |

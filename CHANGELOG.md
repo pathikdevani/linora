@@ -13,6 +13,7 @@ Contracts keep their own counters as well: `PROTOCOL_VERSION` (realtime wire for
 - `npm run prod:env` creates `.env.prod` and its backup exclusively (never over a file that appeared meanwhile) and replaces it atomically with `--force`.
 
 ### Fixed
+- Deleting a very large selection no longer freezes the editor: deleting 2M shapes took 30 s and now takes about 1.6 s. Undoing a large delete is linear: it was quadratic when other layers sat below the deleted ones (7.6 s for 100,000 shapes, about an hour for 2M) and takes about 1.2 s for 2M. A DELETE's undo is now a few RESTORE blocks per parent instead of one per deleted layer ([ADR 0107](docs/decisions/0107-delete-inverse-restore-blocks-per-parent.md)).
 - `npm run prod:up` stops before building when another program holds the edge port (instead of failing at the end with Docker's "port is already allocated"), says when Docker or git is missing (it printed "exited with null"), prints the URL to open, and removes its temporary export when a deploy fails.
 - `npm run prod:up` refuses a Node older than 26.4 with a clear message. On an older Node, `npm run prod:env` can exit without writing `.env.prod`, and prod-up then only said to run it.
 

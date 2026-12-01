@@ -1,6 +1,6 @@
 # 0101. RESTORE op and tombstones: undo of deleting another user's nodes
 
-Status: Accepted (2026-11-27, coordinator-approved). Owner: WP-A. Changes `shared/src/ops.ts`, `codec.ts`, `doc-api.ts`, `messages.ts`: `DOC_RULES_VERSION` 2, `PROTOCOL_VERSION` 2.
+Status: Accepted (2026-11-27, coordinator-approved). Point 3, DELETE's inverse: **superseded by [0107](0107-delete-inverse-restore-blocks-per-parent.md)** (2026-12-01): RESTORE blocks per parent in sibling order, not one per root. Owner: WP-A. Changes `shared/src/ops.ts`, `codec.ts`, `doc-api.ts`, `messages.ts`: `DOC_RULES_VERSION` 2, `PROTOCOL_VERSION` 2.
 
 ## Context
 Undo of a DELETE must re-create the nodes with their original ids, so collaborators, comments and references keep the node's identity (ADR 0008, Figma behaviour). The stateless anti-spoof rule `clientOf(id) === client` (ADR 0019) rejects that whenever another client created the node: nobody could undo deleting someone else's shapes. The rule exists so that a client cannot pre-create ids another client will allocate later.
