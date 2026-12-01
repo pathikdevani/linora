@@ -9,6 +9,7 @@ Contracts keep their own counters as well: `PROTOCOL_VERSION` (realtime wire for
 ### Security
 - API, doc worker and MCP input validation: a body or query key named after an `Object.prototype` member (`__proto__`, `constructor`, `toString`, …) is now rejected as an unknown field (400) instead of passing validation; query strings become own data properties only. From the CodeQL triage ([docs/security/review-2026-11.md](docs/security/review-2026-11.md#codeql-triage-2026-12-01)).
 - Configured URLs, the S3 endpoint path and `LINORA_S3_PREFIX` are trimmed with a linear scan instead of a backtracking regex.
+- `cross-spawn` 7.0.6 -> 7.1.2 (GHSA-ghv9-86vm-4v8m, command injection on Windows when spawning batch files), a transitive dependency of the MCP SDK. Only the SDK's stdio client loads it, which Linora uses in the MCP end-to-end test and bench, not in a server.
 - `npm run prod:env` creates `.env.prod` and its backup exclusively (never over a file that appeared meanwhile) and replaces it atomically with `--force`.
 
 ### Changed

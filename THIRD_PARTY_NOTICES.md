@@ -50,7 +50,7 @@ Installed by `npm ci --omit=dev`; loaded by a server tier or bundled into the we
 | `cookie` | 0.7.2 | MIT | apps/mcp | [npm](https://www.npmjs.com/package/cookie) |
 | `cookie-signature` | 1.2.2 | MIT | apps/mcp | [npm](https://www.npmjs.com/package/cookie-signature) |
 | `cors` | 2.8.6 | MIT | apps/mcp | [npm](https://www.npmjs.com/package/cors) |
-| `cross-spawn` | 7.0.6 | MIT | apps/mcp | [npm](https://www.npmjs.com/package/cross-spawn) |
+| `cross-spawn` | 7.1.2 | MIT | apps/mcp | [npm](https://www.npmjs.com/package/cross-spawn) |
 | `debug` | 4.4.3 | MIT | apps/mcp | [npm](https://www.npmjs.com/package/debug) |
 | `depd` | 2.0.0 | MIT | apps/mcp | [npm](https://www.npmjs.com/package/depd) |
 | `dunder-proto` | 1.0.1 | MIT | apps/mcp | [npm](https://www.npmjs.com/package/dunder-proto) |
