@@ -12,6 +12,10 @@ Contracts keep their own counters as well: `PROTOCOL_VERSION` (realtime wire for
 - `cross-spawn` 7.0.6 -> 7.1.2 (GHSA-ghv9-86vm-4v8m, command injection on Windows when spawning batch files), a transitive dependency of the MCP SDK. Only the SDK's stdio client loads it, which Linora uses in the MCP end-to-end test and bench, not in a server.
 - `npm run prod:env` creates `.env.prod` and its backup exclusively (never over a file that appeared meanwhile) and replaces it atomically with `--force`.
 
+### Fixed
+- `npm run prod:up` stops before building when another program holds the edge port (instead of failing at the end with Docker's "port is already allocated"), says when Docker or git is missing (it printed "exited with null"), prints the URL to open, and removes its temporary export when a deploy fails.
+- `npm run prod:up` refuses a Node older than 26.4 with a clear message. On an older Node, `npm run prod:env` can exit without writing `.env.prod`, and prod-up then only said to run it.
+
 ### Changed
 - The bench cache moved from the shared temp directory to `${XDG_CACHE_HOME:-~/.cache}/linora-bench`; `--cache-dir` still overrides it. The bench extracts ref trees without a shell.
 

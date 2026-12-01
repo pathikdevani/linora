@@ -17,13 +17,23 @@
 // LAN mode (ADR 0905): LINORA_PROD_LAN_HOSTS (shell, else the env file) lists the IPs/names other devices use to reach
 // this machine. It is turned into the compose variables of deploy/lan.mjs (0.0.0.0 bind, origins, cookies, CSP);
 // unset, the edge stays on 127.0.0.1 only. Deploy again after changing it.
+// Before building, it stops when the edge port (LINORA_PROD_PORT) is held by another program (deploy/edge-port.mjs).
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { parseArgs, parseEnv } from 'node:util';
+import { edgePortBlocker } from './edge-port.mjs';
 import { foreignIps, lanComposeEnv, ownLanIps, unresolvedNames } from './lan.mjs';
 import { prodProject } from './prod-env.mjs';
+
+// package.json "engines": older Node versions lack APIs these scripts use (on some, `npm run prod:env` exits without
+// writing .env.prod), and `npm ci` only warns about the engine.
+const [nodeMajor, nodeMinor] = process.versions.node.split('.').map(Number);
+if (nodeMajor < 26 || (nodeMajor === 26 && nodeMinor < 4)) {
+  process.stderr.write(`prod-up: Node ${process.version} is too old; Linora needs Node 26.4 or newer (README, Quickstart). Then run npm ci and npm run prod:env again.\n`);
+  process.exit(1);
+}
 
 const root = resolve(import.meta.dirname, '..');
 const { values: args } = parseArgs({
@@ -41,10 +51,13 @@ const fail = (msg) => {
 };
 const run = (cmd, argv, opts = {}) => {
   const r = spawnSync(cmd, argv, { stdio: 'inherit', ...opts });
-  if (r.status !== 0) fail(`${cmd} ${argv.slice(0, 3).join(' ')} ... exited with ${r.status ?? r.signal}`);
+  if (r.error?.code === 'ENOENT') fail(`${cmd} is not installed or not on PATH (README, Quickstart)`);
+  const hint = cmd === 'docker' ? '\nprod-up: common causes and fixes: docs/ops/deploy.md#troubleshooting' : '';
+  if (r.status !== 0) fail(`${cmd} ${argv.slice(0, 3).join(' ')} ... exited with ${r.status ?? r.signal ?? r.error?.message}${hint}`);
 };
 const git = (...argv) => {
   const r = spawnSync('git', argv, { cwd: root, encoding: 'utf8' });
+  if (r.error) fail(`git: ${r.error.code === 'ENOENT' ? 'not installed or not on PATH' : r.error.message}`);
   if (r.status !== 0) fail(`git ${argv.join(' ')}: ${r.stderr.trim()}`);
   return r.stdout.trim();
 };
@@ -58,11 +71,12 @@ const ca = [process.env.LINORA_BUILD_CA, process.env.NODE_EXTRA_CA_CERTS].find((
 // Compose gives the shell precedence over --env-file; so does this.
 const fileEnv = parseEnv(readFileSync(envFile, 'utf8'));
 const setting = (name) => process.env[name] ?? fileEnv[name];
+const port = setting('LINORA_PROD_PORT') || '8080';
 let lan;
 let project;
 try {
   project = prodProject(args.project, setting);
-  lan = lanComposeEnv(setting('LINORA_PROD_LAN_HOSTS'), setting('LINORA_PROD_PORT') || '8080');
+  lan = lanComposeEnv(setting('LINORA_PROD_LAN_HOSTS'), port);
 } catch (err) {
   fail(err.message);
 }
@@ -79,8 +93,12 @@ if (lan.hosts.length) {
     process.stdout.write(`prod-up: WARNING ${host} ${why}; other devices cannot use it (a .local name needs Bonjour advertising on this Mac). Use the IP\n`);
   }
 }
+const blocked = await edgePortBlocker({ port, project, envFile });
+if (blocked) fail(blocked);
 
 const dir = mkdtempSync(join(tmpdir(), `linora-${sha.slice(0, 12)}-`));
+// fail() exits from inside the try below, which skips its finally: remove the export on exit too.
+if (!args.keep) process.on('exit', () => rmSync(dir, { recursive: true, force: true }));
 try {
   const tar = `${dir}.tar`;
   git('archive', '--format=tar', '-o', tar, sha);
@@ -94,7 +112,7 @@ try {
   const env = { ...process.env, ...lan.env, LINORA_BUILD_REVISION: sha, LINORA_BUILD_CA: caFile };
   const started = Date.now();
   run('docker', ['compose', '-p', project, '-f', join(dir, 'docker-compose.prod.yml'), '--env-file', envFile, 'up', '-d', '--build', '--wait', '--remove-orphans'], { cwd: dir, env });
-  process.stdout.write(`prod-up: ${project} is up at ${sha.slice(0, 12)} (${Math.round((Date.now() - started) / 1000)} s)\n`);
+  process.stdout.write(`prod-up: ${project} is up at ${sha.slice(0, 12)} (${Math.round((Date.now() - started) / 1000)} s); open http://127.0.0.1:${port}\n`);
   if (lan.urls.length) process.stdout.write(`prod-up: other devices on this network can open ${lan.urls.join(' or ')}\n`);
 } finally {
   if (args.keep) process.stdout.write(`prod-up: export kept at ${dir}\n`);
