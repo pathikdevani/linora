@@ -2,7 +2,7 @@
 // LINORA_TOKEN_KEYS, LINORA_BLOB_DIR, log level) come from server-common; tier knobs from LINORA_DOCWORKER_* and
 // LINORA_COMPACTOR_*. Missing secrets refuse to start (ADR 0023).
 
-import { envReader, loadServerConfig, type Env, type ServerConfig } from '@linorahq/server-common';
+import { envReader, loadServerConfig, trimTrailingSlashes, type Env, type ServerConfig } from '@linorahq/server-common';
 import { DELETE_RULE } from './compactor/writes.ts';
 
 export const DEFAULT_DOCWORKER_PORT = 8790;
@@ -84,7 +84,7 @@ export interface CompactorConfig {
 
 function realtimeBase(env: Env): string {
   const raw = (env.LINORA_REALTIME_INTERNAL_URL ?? '').trim() || (env.LINORA_REALTIME_URL ?? '').trim();
-  return raw.replace(/\/+$/, '');
+  return trimTrailingSlashes(raw);
 }
 
 export function loadWorkerConfig(env: Env = process.env): WorkerConfig {

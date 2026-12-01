@@ -2,7 +2,7 @@
 // come from @linorahq/server-common; everything here is API-specific. Every knob has a production-safe default.
 
 import type { BlockList } from 'node:net';
-import { envReader, loadServerConfig, parseTrustedProxies, type Env, type EnvReader, type ServerConfig, type TokenKeyring } from '@linorahq/server-common';
+import { envReader, loadServerConfig, parseTrustedProxies, trimTrailingSlashes, type Env, type EnvReader, type ServerConfig, type TokenKeyring } from '@linorahq/server-common';
 
 export interface BucketSpec {
   /** Sustained tokens per second. */
@@ -153,7 +153,7 @@ export function loadApiConfig(env: Env = process.env): ApiConfig {
     perSec: r.int(`${name}_PER_SEC`, perSec, { min: 1, max: 1_000_000 }),
     burst: r.int(`${name}_BURST`, burst, { min: 1, max: 1_000_000 }),
   });
-  const realtimeUrl = r.str('LINORA_REALTIME_URL', 'ws://localhost:8788').replace(/\/+$/, '');
+  const realtimeUrl = trimTrailingSlashes(r.str('LINORA_REALTIME_URL', 'ws://localhost:8788'));
   const problem = (msg: string) => r.problem(msg);
   const origins = parseOrigins(r.str('LINORA_ALLOWED_ORIGINS', prod ? '' : 'http://localhost:5173'), 'LINORA_ALLOWED_ORIGINS', problem);
   // ADR 0905: only plain-HTTP, non-loopback origins that are also allowed browser origins may get non-Secure cookies.
@@ -166,9 +166,9 @@ export function loadApiConfig(env: Env = process.env): ApiConfig {
   }
   const realtimeSameOrigin = r.bool('LINORA_REALTIME_SAME_ORIGIN', false);
   const realtimeUrlByOrigin = new Map<string, string>(realtimeSameOrigin ? origins.map((o) => [o, wsOrigin(o)]) : []);
-  const docworkerUrls = list(r.str('LINORA_DOCWORKER_URLS', '')).map((u) => u.replace(/\/+$/, ''));
+  const docworkerUrls = list(r.str('LINORA_DOCWORKER_URLS', '')).map(trimTrailingSlashes);
   for (const u of docworkerUrls) if (!/^https?:\/\//.test(u)) r.problem(`LINORA_DOCWORKER_URLS: "${u}" must start with http(s)://`);
-  const docworkerLargeUrls = list(r.str('LINORA_DOCWORKER_LARGE_URLS', '')).map((u) => u.replace(/\/+$/, ''));
+  const docworkerLargeUrls = list(r.str('LINORA_DOCWORKER_LARGE_URLS', '')).map(trimTrailingSlashes);
   for (const u of docworkerLargeUrls) if (!/^https?:\/\//.test(u)) r.problem(`LINORA_DOCWORKER_LARGE_URLS: "${u}" must start with http(s)://`);
   if (docworkerLargeUrls.length && !docworkerUrls.length) r.problem('LINORA_DOCWORKER_LARGE_URLS needs LINORA_DOCWORKER_URLS (the regular pool)');
   if (!/^wss?:\/\//.test(realtimeUrl)) r.problem('LINORA_REALTIME_URL must start with ws:// or wss://');
@@ -181,7 +181,7 @@ export function loadApiConfig(env: Env = process.env): ApiConfig {
     insecureCookieHosts,
     realtimeUrl,
     realtimeUrlByOrigin,
-    realtimeInternalUrl: r.str('LINORA_REALTIME_INTERNAL_URL', realtimeUrl).replace(/\/+$/, ''),
+    realtimeInternalUrl: trimTrailingSlashes(r.str('LINORA_REALTIME_INTERNAL_URL', realtimeUrl)),
     docworkerUrls,
     docworkerLargeUrls,
     // default: half the regular workers' default cap (2 GiB), so one page never fills a regular worker

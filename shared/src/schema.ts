@@ -102,7 +102,9 @@ export function validate(schema: TSchema, value: unknown, path = '$'): string | 
       if (typeof s.maxProperties === 'number' && keys.length > s.maxProperties) return `${path}: too many properties`;
       for (const k of keys) {
         if (v[k] === undefined) continue;
-        const ps = props[k] ?? (typeof s.additionalProperties === 'object' ? (s.additionalProperties as TSchema) : undefined);
+        // Own keys only: a key named after an Object.prototype member (__proto__, constructor, toString) is an
+        // unknown field, never a lookup that finds the prototype's value and passes as an empty schema.
+        const ps = (Object.hasOwn(props, k) ? props[k] : undefined) ?? (typeof s.additionalProperties === 'object' ? (s.additionalProperties as TSchema) : undefined);
         if (!ps) {
           if (s.additionalProperties === false) return `${path}.${k}: unknown field`;
           continue;

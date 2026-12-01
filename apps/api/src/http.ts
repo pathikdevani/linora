@@ -159,18 +159,21 @@ export function isMediaType(header: string | undefined, type: string): boolean {
  * Turns a query string into an object typed by the route's query schema: integer/number props become
  * numbers (left as strings when not numeric, so validation reports them), booleans parse "true"/"false".
  * Unknown keys stay strings and are rejected by validation (additionalProperties: false).
+ * The object is built from entries, so every key becomes an own data property: `__proto__` or `constructor`
+ * from the client never reaches a setter or the prototype, and validation sees (and rejects) it like any
+ * other unknown key.
  */
 export function coerceQuery(schema: TSchema, qs: string): Record<string, unknown> {
-  const out: Record<string, unknown> = {};
-  if (!qs) return out;
+  if (!qs) return {};
   const props = ((schema as { properties?: Record<string, { type?: string }> }).properties ?? {}) as Record<string, { type?: string }>;
+  const entries: [string, unknown][] = [];
   for (const [k, raw] of new URLSearchParams(qs)) {
     const t = Object.hasOwn(props, k) ? props[k].type : undefined;
-    if ((t === 'integer' || t === 'number') && raw.trim() !== '' && Number.isFinite(Number(raw))) out[k] = Number(raw);
-    else if (t === 'boolean' && (raw === 'true' || raw === 'false')) out[k] = raw === 'true';
-    else out[k] = raw;
+    if ((t === 'integer' || t === 'number') && raw.trim() !== '' && Number.isFinite(Number(raw))) entries.push([k, Number(raw)]);
+    else if (t === 'boolean' && (raw === 'true' || raw === 'false')) entries.push([k, raw === 'true']);
+    else entries.push([k, raw]);
   }
-  return out;
+  return Object.fromEntries(entries);
 }
 
 /**

@@ -6,6 +6,8 @@ import { ConfigError, DEV_DB_PASSWORDS, DEV_S3_SECRETS, devSecretProblems, envRe
 import { createLogger } from '../src/log.ts';
 import { MetricsRegistry } from '../src/metrics.ts';
 import { generateTokenKey } from '../src/token.ts';
+import { trimSlashes, trimTrailingSlashes } from '../src/url.ts';
+import { S3BlobStore } from '../src/blob/index.ts';
 
 test('loadServerConfig reads required settings and applies defaults', () => {
   const cfg = loadServerConfig({ NODE_ENV: 'development', DATABASE_URL: 'postgres://linora:linora@localhost:5432/linora', LINORA_TOKEN_KEYS: generateTokenKey('dev') });
@@ -119,4 +121,18 @@ test('metrics registry renders Prometheus text', () => {
   assert.throws(() => reg.counter('linora_ops_total', 'dup', { tier: 'realtime' }), /already registered/);
   assert.throws(() => reg.gauge('linora_ops_total', 'kind'), /already registered as counter/);
   assert.throws(() => reg.counter('bad-name', 'x'), /invalid metric name/);
+});
+
+test('slash trimming is linear: long runs of "/" that are not at the end cost one pass (CodeQL js/polynomial-redos)', () => {
+  assert.deepEqual(['ws://rt:8788//', 'http://a/b', '/', '', 'a/'].map(trimTrailingSlashes), ['ws://rt:8788', 'http://a/b', '', '', 'a']);
+  assert.deepEqual(['//p//', 'p', '/a/b/', '///'].map(trimSlashes), ['p', 'p', 'a/b', '']);
+  // /\/+$/ on a backtracking engine retries this run of '/' from every position: ~2e10 steps for 200K characters
+  const evil = 'http://a' + '/'.repeat(200_000) + 'x';
+  const t0 = performance.now();
+  assert.equal(trimTrailingSlashes(evil), evil);
+  assert.equal(trimSlashes(evil + '/'), evil);
+  const store = new S3BlobStore({ endpoint: 'http://127.0.0.1:1/', region: 'us-east-1', bucket: 'linora-blobs', credentials: { accessKeyId: 'a', secretAccessKey: 'b' }, forcePathStyle: true, prefix: '/'.repeat(100_000) + 'p' + '/'.repeat(100_000) });
+  assert.equal((store as unknown as { cfg: { prefix: string } }).cfg.prefix, 'p/');
+  store.close();
+  assert.ok(performance.now() - t0 < 100, `${performance.now() - t0} ms`);
 });

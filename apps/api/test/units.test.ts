@@ -2,7 +2,7 @@
 // checks, cookies, token buckets, TTL cache.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { API, ByteReader, CreateTokenReq, readOps, type ApiRoute } from '@linorahq/shared';
+import { API, ByteReader, CreateTokenReq, readOps, validate, type ApiRoute } from '@linorahq/shared';
 import { emptyPageSnapshot, emptyPageStructure, jsonOpsToBinary, pageKeyBetween } from '../src/doc-interop.ts';
 import { checkFormats, compileRoutes, matchRoute } from '../src/router.ts';
 import { getCookie, serializeCookie, coerceQuery } from '../src/http.ts';
@@ -88,6 +88,19 @@ test('cookies and query coercion', () => {
   assert.equal(serializeCookie('n', 'v', { maxAgeS: 5, httpOnly: true, secure: true }), 'n=v; Path=/; Max-Age=5; SameSite=Lax; HttpOnly; Secure');
   const q = coerceQuery(API.outline.query, 'depth=3&root=1%3A2&maxNodes=x');
   assert.deepEqual(q, { depth: 3, root: '1:2', maxNodes: 'x' });
+});
+
+test('query keys from the client are own data properties: __proto__ never reaches the prototype, validation rejects it', () => {
+  for (const name of ['__proto__', 'constructor', 'toString', 'hasOwnProperty']) {
+    const q = coerceQuery(API.outline.query, `depth=3&${encodeURIComponent(name)}=x`);
+    assert.equal(Object.getPrototypeOf(q), Object.prototype, `${name}: prototype unchanged`);
+    assert.ok(Object.hasOwn(q, name), `${name} is an own key`);
+    assert.equal(q.depth, 3);
+    assert.equal(validate(API.outline.query, q), `$.${name}: unknown field`);
+  }
+  assert.equal(({} as Record<string, unknown>).x, undefined, 'Object.prototype untouched');
+  // the last duplicate wins, as before
+  assert.deepEqual(coerceQuery(API.outline.query, 'depth=1&depth=4'), { depth: 4 });
 });
 
 test('token buckets refill over time and memory stays bounded', () => {

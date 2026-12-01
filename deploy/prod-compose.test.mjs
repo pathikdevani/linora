@@ -2,9 +2,10 @@
 // blob access and metrics exposure it needs, and `prod:env --force` never replaces the secrets of a stack with data.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { chmodSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { DEFAULT_PROD_PROJECT, forceBlocker, prodProject } from './prod-env.mjs';
+import { DEFAULT_PROD_PROJECT, forceBlocker, prodProject, readIfExists, writeSecretFile } from './prod-env.mjs';
 
 const yml = readFileSync(join(import.meta.dirname, '..', 'docker-compose.prod.yml'), 'utf8');
 
@@ -95,6 +96,33 @@ test('prod:env --force is refused while the project has volumes, or when Docker 
   assert.equal(forceBlocker('p', () => []), null);
   assert.match(forceBlocker('p', () => ['p_pgdata', 'p_blobs']), /project p has volumes \(p_pgdata, p_blobs\)[\s\S]*DELETE ALL DATA/);
   assert.match(forceBlocker('p', () => null), /cannot ask Docker/);
+});
+
+test('prod:env writes secrets without a check-then-write race: exclusive create, atomic replace, always 0600', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'linora-prod-env-'));
+  try {
+    const f = join(dir, '.env.prod');
+    assert.equal(readIfExists(f), null);
+    writeSecretFile(f, 'A=1\n');
+    assert.equal(readIfExists(f), 'A=1\n');
+    assert.equal(statSync(f).mode & 0o777, 0o600);
+    // a file that appeared after the read is never overwritten by a create
+    assert.throws(() => writeSecretFile(f, 'B=2\n'), { code: 'EEXIST' });
+    assert.equal(readFileSync(f, 'utf8'), 'A=1\n');
+    // --force: replaced through a temp file and a rename; the new file is 0600 whatever the old mode was
+    chmodSync(f, 0o644);
+    writeSecretFile(f, 'C=3\n', true);
+    assert.equal(readFileSync(f, 'utf8'), 'C=3\n');
+    assert.equal(statSync(f).mode & 0o777, 0o600);
+    assert.deepEqual(readdirSync(dir), ['.env.prod'], 'no temp file left behind');
+    chmodSync(dir, 0o500);
+    if (process.getuid?.() !== 0) assert.throws(() => writeSecretFile(f, 'D=4\n', true), { code: 'EACCES' });
+    chmodSync(dir, 0o700);
+    assert.equal(readFileSync(f, 'utf8'), 'C=3\n', 'a failed replace keeps the old file');
+  } finally {
+    chmodSync(dir, 0o700);
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 test('the compose project comes from --project, then LINORA_PROD_PROJECT, then the default', () => {

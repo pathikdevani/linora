@@ -11,7 +11,7 @@
 // new file records it as LINORA_PROD_PROJECT, which prod-up, prod:ps/logs/down and the compose file all read.
 import { spawnSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
-import { chmodSync, copyFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { parseArgs, parseEnv } from 'node:util';
 
@@ -52,13 +52,45 @@ export function dockerVolumes(project) {
   return r.stdout.split('\n').map((l) => l.trim()).filter(Boolean);
 }
 
+/** The file's text, or null when it does not exist (one read, no separate existence check). */
+export function readIfExists(path) {
+  try {
+    return readFileSync(path, 'utf8');
+  } catch (err) {
+    if (err.code === 'ENOENT') return null;
+    throw err;
+  }
+}
+
+/**
+ * Writes `text` to `path` with mode 0600, with no window between a check and the write. A new file is created
+ * exclusively (flag 'wx': EEXIST if one appeared meanwhile, never overwritten). With `replace`, the text goes to a
+ * fresh exclusive temp file beside it and is renamed over `path` (atomic on one filesystem): readers see the old or
+ * the new file, never a partial one, and the new file never inherits the old one's mode.
+ */
+export function writeSecretFile(path, text, replace = false) {
+  if (!replace) {
+    writeFileSync(path, text, { mode: 0o600, flag: 'wx' });
+    return;
+  }
+  const tmp = `${path}.tmp-${process.pid}-${randomBytes(6).toString('hex')}`;
+  try {
+    writeFileSync(tmp, text, { mode: 0o600, flag: 'wx' });
+    renameSync(tmp, path);
+  } catch (err) {
+    rmSync(tmp, { force: true });
+    throw err;
+  }
+}
+
 if (import.meta.main) main();
 
 function main() {
   const { values: args } = parseArgs({ options: { force: { type: 'boolean', default: false }, project: { type: 'string' } } });
   const root = resolve(import.meta.dirname, '..');
   const out = join(root, '.env.prod');
-  const fileEnv = existsSync(out) ? parseEnv(readFileSync(out, 'utf8')) : {};
+  const existing = readIfExists(out);
+  const fileEnv = existing === null ? {} : parseEnv(existing);
   let project;
   try {
     project = prodProject(args.project, (name) => process.env[name] ?? fileEnv[name]);
@@ -66,7 +98,7 @@ function main() {
     process.stderr.write(`prod-env: ${err.message}\n`);
     process.exit(1);
   }
-  if (existsSync(out)) {
+  if (existing !== null) {
     if (!args.force) {
       process.stderr.write('.env.prod exists; keep it (the stack\'s data depends on it). --force replaces it only while the project has no volumes.\n');
       process.exit(1);
@@ -77,8 +109,7 @@ function main() {
       process.exit(1);
     }
     const backup = `${out}.bak-${new Date().toISOString().replace(/[:.]/g, '-')}`;
-    copyFileSync(out, backup);
-    chmodSync(backup, 0o600);
+    writeSecretFile(backup, existing);
     process.stdout.write(`backed up the old .env.prod to ${backup}\n`);
   }
 
@@ -117,7 +148,12 @@ function main() {
     '# Run `npm run prod:up` after changing it.',
     'LINORA_PROD_LAN_HOSTS=',
   ];
-  writeFileSync(out, `${lines.join('\n')}\n`, { mode: 0o600 });
-  chmodSync(out, 0o600); // mode applies only when the file is created
+  try {
+    writeSecretFile(out, `${lines.join('\n')}\n`, existing !== null);
+  } catch (err) {
+    if (err.code !== 'EEXIST') throw err;
+    process.stderr.write('prod-env: .env.prod appeared while this run was generating secrets; kept it, wrote nothing.\n');
+    process.exit(1);
+  }
   process.stdout.write(`wrote ${out}\n`);
 }

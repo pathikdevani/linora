@@ -15,6 +15,21 @@ test('schemas validate and carry static types', () => {
   assert.equal(JSON.stringify(S.optional(S.string())), '{"type":"string"}');
 });
 
+test('keys named after Object.prototype members are unknown fields, never a lookup on the prototype', () => {
+  const Obj = S.object({ a: S.integer() });
+  for (const name of ['__proto__', 'constructor', 'toString', 'hasOwnProperty', 'valueOf']) {
+    // JSON.parse makes every key an own data property, __proto__ included: what a request body can carry
+    const v = JSON.parse(`{"a":1,${JSON.stringify(name)}:{"x":1}}`) as Record<string, unknown>;
+    assert.ok(Object.hasOwn(v, name));
+    assert.equal(validate(Obj, v), `$.${name}: unknown field`);
+  }
+  assert.equal(validate(SignupReq, JSON.parse('{"email":"a@b.co","password":"longenough","name":"Ann","__proto__":{"admin":true}}')), '$.__proto__: unknown field');
+  // records check such keys against their value schema, not against Object.prototype's member
+  const Rec = S.record(S.integer());
+  assert.equal(validate(Rec, JSON.parse('{"constructor":1}')), null);
+  assert.match(validate(Rec, JSON.parse('{"constructor":"x"}')) ?? '', /\$\.constructor: must be a finite number/);
+});
+
 test('JSON op batches validate', () => {
   const ok = { ops: [{ op: 'create', id: '3:1', type: 'rect', parent: '0:0', key: 'a0', props: { x: 1, fill: '#FF0000' } }, { op: 'delete', ids: ['3:1'] }] };
   assert.equal(validate(ApplyOpsReq, ok), null);

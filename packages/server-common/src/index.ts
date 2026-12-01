@@ -9,5 +9,6 @@ export * from './db.ts';
 export * from './auth-events.ts';
 export * from './net.ts';
 export * from './page-size.ts';
+export * from './url.ts';
 export * from './blob/index.ts';
 export { migrate, readMigrations, MIGRATIONS_DIR, type Migration, type MigrateResult } from './migrate.ts';

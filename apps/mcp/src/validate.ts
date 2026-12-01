@@ -51,7 +51,8 @@ function walk(schema: S, v: unknown, path: string, out: string[], max: number, o
       }
       for (const [k, val] of Object.entries(obj)) {
         const p = path ? `${path}.${k}` : k;
-        const sub = props[k];
+        // own keys only: "constructor" or "__proto__" must not find Object.prototype's members (an unknown property)
+        const sub = Object.hasOwn(props, k) ? props[k] : undefined;
         if (!sub) {
           if (schema.additionalProperties === false) out.push(`${p}: unknown property${suggest(k, names)}${names.length && names.length <= 12 ? `; valid: ${names.join(', ')}` : ''}`);
           continue;

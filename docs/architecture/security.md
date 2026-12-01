@@ -15,6 +15,7 @@ ADRs 0023 (model), 0011 (authn/authz), 0019 (op validation), 0020 (limits), 0301
 | Authorization | API, realtime, doc workers | each route declares scope + minimum role; role from project membership of the path's project/file; realtime re-checks per OPS frame; doc workers accept only internal requests |
 | Tenant isolation | all | every query filters by project membership; ids in paths never grant access; tests hit every route with a foreign tenant's ids |
 | Op validation | realtime | `ScanBatch` (types, ranges, sizes, UTF-8, keys, id ownership) + `StructIndex` (existence, cycles, kinds); rejected ops never journaled or broadcast |
+| Prototype-safe input | API, doc workers, MCP | bodies come from `JSON.parse` and query strings are built with `Object.fromEntries`, so client keys are own data properties and never reach a setter such as `__proto__`; schema validation (`shared` `validate`, the MCP's `validateArgs`) looks up own keys only, so `__proto__`, `constructor` and other `Object.prototype` names are unknown fields (400) |
 | SQL injection | all | postgres.js tagged templates only; `unsafe()` banned outside migrations (lint); the API validates every uuid/email format before it reaches a query and treats malformed path ids as 404 |
 | Resource limits | all | body sizes, ops/batch, blob/string/key sizes, nodes/page, pages/file; token buckets per connection, user, PAT, IP; connections per user/IP; send-buffer caps; structural-index and ring budgets; doc-worker and compactor memory caps |
 | Audit | API | `audit_log` (written in the same transaction as the change): project.create/delete, member.add/role/remove, token.create/revoke, session.revoke/revoke_others, file.delete, page.delete; login.failed aggregated per (email, IP) per minute (first failure written at once, the rest as one row with `count`) |
@@ -45,7 +46,11 @@ ADRs 0023 (model), 0011 (authn/authz), 0019 (op validation), 0020 (limits), 0301
 | Stolen or revoked token | `tokens.test.ts`: revoked PAT rejected at once locally and on a second replica within 1 s; expired, forged and malformed PATs 401; disabled accounts; PATs cannot mint tokens. `auth.test.ts`: logout invalidates a copied cookie on every replica; login rotation kills the old cookie. `sessions.test.ts`: a revoked session is refused by another replica in ms, foreign session ids 404, PATs 403; `pipeline.test.ts`: its realtime socket closes in ~10 ms |
 | CSRF | `auth.test.ts`: missing/wrong `X-CSRF-Token`, foreign or missing `Origin`, form-encoded bodies, DELETE without token, login from a foreign origin; CORS only for allowed origins |
 | Oversized input | `limits.test.ts`: 413 on declared and chunked bodies, binary op cap, body budget 503, schema/format/query validation, SQL injection payloads inert |
+| Prototype keys | `units.test.ts`: `__proto__`, `constructor`, `toString` in a query string stay own keys and are rejected as unknown fields; `shared/test/schema.test.ts`: the same keys in a JSON body |
 | Rate limits / brute force | `limits.test.ts`: IP, user and PAT buckets with Retry-After; `auth.test.ts`: account lockout after 10 failures, per-IP auth bucket, argon2 queue bound, aggregated login.failed audit rows; `global-limits.test.ts`: buckets shared by two replicas, spoofed X-Forwarded-For ignored from untrusted peers, IPv6 /64 buckets, lockout per (account, client) + per-account cap, eviction never resets a depleted bucket |
+
+## Static analysis
+CodeQL (`security-extended`) scans every push to `main`, every pull request and once a week (`.github/workflows/codeql.yml`). Alerts are fixed, or dismissed in code scanning with a written reason; the first triage is in [the security review](../security/review-2026-11.md#codeql-triage-2026-12-01).
 
 ## Out of scope for v1 (tracked)
 Email verification and password reset, MFA, SSO/OAuth (including MCP OAuth 2.1), mTLS between tiers, per-file sharing links, encryption of blobs at rest beyond the provider default.

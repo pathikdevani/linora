@@ -18,7 +18,7 @@
 import { execFileSync } from 'node:child_process';
 import { createReadStream, existsSync, mkdirSync, statSync, writeFileSync } from 'node:fs';
 import { createServer, type Server } from 'node:http';
-import { dirname, extname, join, normalize, resolve, sep } from 'node:path';
+import { dirname, extname, join, resolve, sep } from 'node:path';
 import { parseArgs } from 'node:util';
 import { chromium, type Browser, type BrowserContext, type Page } from 'playwright';
 
@@ -75,7 +75,13 @@ const TYPES: Record<string, string> = {
 /** Static files only, like GitHub Pages: the demo under BASE, the full app (--perf) at /. No custom headers. */
 function serve(): Promise<Server> {
   const server = createServer((req, res) => {
-    const path = decodeURIComponent((req.url ?? '/').split('?')[0]);
+    let path: string;
+    try {
+      path = decodeURIComponent((req.url ?? '/').split('?')[0]);
+    } catch {
+      res.writeHead(400, { 'content-type': 'text/plain' }).end('bad path');
+      return;
+    }
     if (path === BASE.slice(0, -1)) {
       res.writeHead(301, { location: BASE }).end();
       return;
@@ -92,8 +98,9 @@ function serve(): Promise<Server> {
       res.writeHead(404, { 'content-type': 'text/plain' }).end('not found');
       return;
     }
-    let file = normalize(join(root, rel || 'index.html'));
-    if (file !== root && !file.startsWith(root + sep)) {
+    // resolve() gives an absolute, normalized path; it must stay inside root (no "..", no absolute rel)
+    let file = resolve(root, rel || 'index.html');
+    if (!file.startsWith(root + sep)) {
       res.writeHead(403).end();
       return;
     }

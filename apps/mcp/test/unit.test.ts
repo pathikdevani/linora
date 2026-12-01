@@ -19,7 +19,7 @@ import { AgentSession, DEFAULT_JOIN_TIMEOUT_MS, OpenPage, REFS_MAX, UNDO_BYTES, 
 import { ToolError } from '../src/errors.ts';
 import { ByteBudget, Gate, KeyedBuckets, TtlCache } from '../src/limits.ts';
 import { PAT_RE, peerChain } from '../src/http.ts';
-import { loadMcpConfig } from '../src/config.ts';
+import { loadMcpConfig, trimTrailingSlashes } from '../src/config.ts';
 
 const schema = (name: string) => MCP_TOOLS.find((t) => t.name === name)!.inputSchema;
 const close = (a: number, b: number, eps = 1e-6) => assert.ok(Math.abs(a - b) <= eps, `${a} !~ ${b}`);
@@ -63,6 +63,12 @@ test('validation names the path and how to fix it', () => {
   assert.ok(validateArgs(schema('get_outline'), { maxNodes: 5000 })[0].includes('<= 2000'));
   assert.ok(validateArgs(schema('render'), { format: 'jpg' })[0].includes('not one of png, svg'));
   assert.ok(validateArgs(schema('delete_nodes'), {})[0] === 'ids: required');
+  // a key named after an Object.prototype member is an unknown property, not a lookup that finds the prototype
+  for (const name of ['constructor', '__proto__', 'toString']) {
+    const args = JSON.parse(`{"depth":2,${JSON.stringify(name)}:{"x":1}}`) as Record<string, unknown>;
+    const p2 = validateArgs(schema('get_outline'), args);
+    assert.ok(p2.length === 1 && p2[0].startsWith(`${name}: unknown property`), `${name}: ${p2.join('|')}`);
+  }
   assert.equal(suggest('borderRadius', ['cornerRadius', 'fill']), ' (did you mean cornerRadius?)');
 });
 
@@ -413,6 +419,13 @@ test('ADR 0604: realtime origin override (LINORA_MCP_REALTIME_URL) and join time
   assert.throws(() => loadMcpConfig({ LINORA_MCP_TRANSPORT: 'http', LINORA_MCP_REALTIME_URL: 'edge:8080' }), /LINORA_MCP_REALTIME_URL/);
   assert.throws(() => loadMcpConfig({ LINORA_MCP_TRANSPORT: 'http', LINORA_MCP_JOIN_TIMEOUT_MS: '10' }), /LINORA_MCP_JOIN_TIMEOUT_MS must be an integer 1000\.\.120000/);
   assert.equal(DEFAULT_JOIN_TIMEOUT_MS, 15_000);
+  // trailing slashes go in linear time: a long run of '/' before the last character used to backtrack quadratically
+  assert.deepEqual(['http://a/b//', 'http://a', '///', ''].map(trimTrailingSlashes), ['http://a/b', 'http://a', '', '']);
+  const evil = 'http://a' + '/'.repeat(200_000) + 'x';
+  const t0 = performance.now();
+  assert.equal(trimTrailingSlashes(evil), evil);
+  assert.equal(loadMcpConfig({ LINORA_MCP_TRANSPORT: 'http', LINORA_URL: `http://api.test/${'/'.repeat(100_000)}` }).apiUrl, 'http://api.test');
+  assert.ok(performance.now() - t0 < 100, `${performance.now() - t0} ms`);
 });
 
 test('ADR 0604: open_page never hangs on an unreachable realtime url; the override reaches the socket', async () => {
@@ -436,7 +449,7 @@ test('ADR 0604: open_page never hangs on an unreachable realtime url; the overri
     assert.ok(Date.now() - t0 < 1000, 'bounded wait');
     assert.ok(err instanceof ToolError && err.code === 'unavailable', String(err));
     const want = realtimeUrl ? 'ws://edge:8080/v1/realtime' : 'ws://127.0.0.1:8080/v1/realtime';
-    assert.match(err.message, new RegExp(`no connection to ${want.replace(/[./]/g, '\\$&')} within 0\\.1 s \\(state offline\\)`));
+    assert.ok(err.message.includes(`no connection to ${want} within 0.1 s (state offline)`), err.message);
     assert.ok(!err.message.includes('file='), 'no query in the message');
     assert.match(err.hint, /LINORA_MCP_REALTIME_URL/);
     const f = fakes.at(-1)!;

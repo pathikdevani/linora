@@ -29,13 +29,20 @@ export interface McpConfig {
 
 export const DEFAULT_MCP_PORT = 8789;
 
+/** `s` without trailing '/'. A character scan: /\/+$/ backtracks quadratically over long runs of '/'. */
+export function trimTrailingSlashes(s: string): string {
+  let end = s.length;
+  while (end > 0 && s.charCodeAt(end - 1) === 0x2f) end--;
+  return end === s.length ? s : s.slice(0, end);
+}
+
 export class McpConfigError extends Error {}
 
 export function loadMcpConfig(env: Record<string, string | undefined> = process.env): McpConfig {
   const problems: string[] = [];
   const transport = (env.LINORA_MCP_TRANSPORT ?? 'stdio').trim().toLowerCase();
   if (transport !== 'stdio' && transport !== 'http') problems.push(`LINORA_MCP_TRANSPORT must be "stdio" or "http" (got "${transport}")`);
-  const apiUrl = (env.LINORA_URL ?? 'http://localhost:8787').trim().replace(/\/+$/, '');
+  const apiUrl = trimTrailingSlashes((env.LINORA_URL ?? 'http://localhost:8787').trim());
   try {
     const u = new URL(apiUrl);
     if (u.protocol !== 'http:' && u.protocol !== 'https:') problems.push('LINORA_URL must be an http(s) URL');
@@ -62,7 +69,7 @@ export function loadMcpConfig(env: Record<string, string | undefined> = process.
     trustProxy: int('LINORA_MCP_TRUST_PROXY', 0, 10),
     joinTimeoutMs: int('LINORA_MCP_JOIN_TIMEOUT_MS', 1000, 120_000),
   };
-  const realtimeRaw = (env.LINORA_MCP_REALTIME_URL ?? '').trim().replace(/\/+$/, '');
+  const realtimeRaw = trimTrailingSlashes((env.LINORA_MCP_REALTIME_URL ?? '').trim());
   let realtimeUrl: string | undefined;
   if (realtimeRaw) {
     try {

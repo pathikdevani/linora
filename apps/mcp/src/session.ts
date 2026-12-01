@@ -251,8 +251,13 @@ export function withRealtimeOrigin(url: string, origin: string): string {
   return `${o.protocol}//${o.host}${u.pathname}${u.search}`;
 }
 
-/** A url for messages: origin and path, no query. */
-const shownUrl = (url: string) => url.replace(/[?#].*$/, '');
+/** A url for messages: origin and path, no query or fragment (a scan, not a backtracking regex). */
+function shownUrl(url: string): string {
+  const q = url.indexOf('?');
+  const h = url.indexOf('#');
+  const end = q < 0 ? h : h < 0 ? q : Math.min(q, h);
+  return end < 0 ? url : url.slice(0, end);
+}
 
 class JoinTimeout extends Error {}
 

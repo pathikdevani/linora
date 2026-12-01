@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { gunzipSync, gzipSync } from 'node:zlib';
 import { createHash, randomBytes } from 'node:crypto';
-import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import v8 from 'node:v8';
@@ -173,7 +173,7 @@ test('files and pages: create with an empty snapshot, order, rename, reorder, de
 });
 
 test('snapshot: gzip passthrough, ETag/304, PG chunks streamed with bounded memory, blob store', { skip: dbSkip }, async () => {
-  const blobDir = join(tmpdir(), `linora-blobs-${process.pid}`);
+  const blobDir = mkdtempSync(join(tmpdir(), 'linora-blobs-'));
   mkdirSync(join(blobDir, 'pages'), { recursive: true });
   const s = await startStack({ env: { LINORA_BLOB_DIR: blobDir } });
   try {

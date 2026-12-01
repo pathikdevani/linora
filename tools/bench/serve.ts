@@ -4,7 +4,7 @@
 
 import { createReadStream, existsSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
-import { extname, join, normalize, sep } from 'node:path';
+import { extname, join, resolve, sep } from 'node:path';
 
 const TYPES: Record<string, string> = {
   '.html': 'text/html; charset=utf-8',
@@ -26,26 +26,37 @@ export interface StaticServer {
 }
 
 export async function serveBuilds(mounts: Record<string, string>, port: number, host = '127.0.0.1'): Promise<StaticServer> {
+  // Mount name -> absolute root and the redirect target for "/<name>", both fixed here: request paths only select
+  // an entry (own keys of `mounts`, so "constructor" is no mount), never build a redirect location or a root.
+  const known = new Map(Object.entries(mounts).map(([name, dir]) => [name, { root: resolve(dir), home: `/${name}/` }]));
+  const headers = {
+    'cross-origin-opener-policy': 'same-origin',
+    'cross-origin-embedder-policy': 'require-corp',
+    'cross-origin-resource-policy': 'same-origin',
+    'cache-control': 'no-store',
+  };
   const server = createServer((req, res) => {
-    const path = decodeURIComponent((req.url ?? '/').split('?')[0]);
-    const [, mount, ...rest] = path.split('/');
-    const root = mounts[mount];
-    const headers = {
-      'cross-origin-opener-policy': 'same-origin',
-      'cross-origin-embedder-policy': 'require-corp',
-      'cross-origin-resource-policy': 'same-origin',
-      'cache-control': 'no-store',
-    };
-    if (!root) {
+    let path: string;
+    try {
+      path = decodeURIComponent((req.url ?? '/').split('?')[0]);
+    } catch {
+      res.writeHead(400, headers).end('bad path');
+      return;
+    }
+    const [, name, ...rest] = path.split('/');
+    const mount = known.get(name);
+    if (!mount) {
       res.writeHead(404, headers).end('not found');
       return;
     }
     if (rest.length === 0) {
-      res.writeHead(301, { ...headers, location: `/${mount}/` }).end();
+      res.writeHead(301, { ...headers, location: mount.home }).end();
       return;
     }
-    let file = normalize(join(root, rest.join('/') || 'index.html'));
-    if (file !== root && !file.startsWith(root + sep)) {
+    const { root } = mount;
+    // resolve() gives an absolute, normalized path; it must stay inside the mount's root
+    let file = resolve(root, rest.join('/') || 'index.html');
+    if (!file.startsWith(root + sep)) {
       res.writeHead(403, headers).end('forbidden');
       return;
     }

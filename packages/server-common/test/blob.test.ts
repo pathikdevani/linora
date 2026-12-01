@@ -78,8 +78,8 @@ async function fakeS3(): Promise<Fake> {
     // verify the signature as a server would: recompute from what arrived on the wire
     const auth = String(req.headers.authorization ?? '');
     const signed = /SignedHeaders=([^,]+)/.exec(auth)?.[1].split(';') ?? [];
-    const hdrs: Record<string, string> = {};
-    for (const h of signed) if (h !== 'x-amz-date') hdrs[h] = String(req.headers[h]);
+    // own data properties from entries: a header name from the request never reaches a property setter
+    const hdrs: Record<string, string> = Object.fromEntries(signed.filter((h) => h !== 'x-amz-date').map((h) => [h, String(req.headers[h])]));
     const query = [...u.searchParams].map(([k, v]) => [k, v] as [string, string]);
     const expect = signV4({ method: req.method!, path: u.pathname, query, headers: hdrs, payloadHash: String(req.headers['x-amz-content-sha256']), region: 'us-east-1', creds: CREDS, amzDate: String(req.headers['x-amz-date']) });
     if (expect.headers.authorization !== auth || (req.headers['x-amz-content-sha256'] !== 'UNSIGNED-PAYLOAD' && body.length && sha(body) !== req.headers['x-amz-content-sha256'])) {

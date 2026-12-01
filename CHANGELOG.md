@@ -6,6 +6,14 @@ Contracts keep their own counters as well: `PROTOCOL_VERSION` (realtime wire for
 
 ## [Unreleased]
 
+### Security
+- API, doc worker and MCP input validation: a body or query key named after an `Object.prototype` member (`__proto__`, `constructor`, `toString`, …) is now rejected as an unknown field (400) instead of passing validation; query strings become own data properties only. From the CodeQL triage ([docs/security/review-2026-11.md](docs/security/review-2026-11.md#codeql-triage-2026-12-01)).
+- Configured URLs, the S3 endpoint path and `LINORA_S3_PREFIX` are trimmed with a linear scan instead of a backtracking regex.
+- `npm run prod:env` creates `.env.prod` and its backup exclusively (never over a file that appeared meanwhile) and replaces it atomically with `--force`.
+
+### Changed
+- The bench cache moved from the shared temp directory to `${XDG_CACHE_HOME:-~/.cache}/linora-bench`; `--cache-dir` still overrides it. The bench extracts ref trees without a shell.
+
 ## [0.1.0] - 2026-11-30
 The first public release.
 

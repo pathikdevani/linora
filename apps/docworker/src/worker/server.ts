@@ -38,15 +38,15 @@ export interface WorkerDeps {
 
 class HttpError extends QueryError {}
 
+/** Query params typed by the schema. Built from entries: every key is an own data property (no `__proto__` setter). */
 function coerceQuery(schema: TSchema, params: URLSearchParams): Record<string, unknown> {
-  const out: Record<string, unknown> = {};
   const props = ((schema as { properties?: Record<string, { type?: string }> }).properties ?? {}) as Record<string, { type?: string }>;
+  const entries: [string, unknown][] = [];
   for (const [k, raw] of params) {
     const t = Object.hasOwn(props, k) ? props[k].type : undefined;
-    if ((t === 'integer' || t === 'number') && raw.trim() !== '' && Number.isFinite(Number(raw))) out[k] = Number(raw);
-    else out[k] = raw;
+    entries.push([k, (t === 'integer' || t === 'number') && raw.trim() !== '' && Number.isFinite(Number(raw)) ? Number(raw) : raw]);
   }
-  return out;
+  return Object.fromEntries(entries);
 }
 
 function readBody(req: IncomingMessage, limit: number): Promise<Buffer> {

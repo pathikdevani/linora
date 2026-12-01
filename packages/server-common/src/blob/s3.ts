@@ -14,6 +14,7 @@ import { Agent as HttpsAgent, request as httpsRequest } from 'node:https';
 import { Readable } from 'node:stream';
 import { BlobNotFound, checkBlobKey, type BlobStore } from './store.ts';
 import { EMPTY_SHA256, encodePath, signV4, type SigV4Credentials } from './sigv4.ts';
+import { trimSlashes, trimTrailingSlashes } from '../url.ts';
 
 export interface S3Config {
   /** Base URL, e.g. http://127.0.0.1:9000 (MinIO/Versity) or https://s3.eu-west-1.amazonaws.com. */
@@ -108,7 +109,7 @@ export class S3BlobStore implements BlobStore {
       timeoutMs: 30_000,
       maxSockets: 32,
       ...c,
-      prefix: c.prefix ? c.prefix.replace(/^\/+|\/+$/g, '') + '/' : '',
+      prefix: c.prefix ? trimSlashes(c.prefix) + '/' : '',
     };
     if (this.cfg.partSize < 5 * MiB) throw new Error('S3 partSize must be >= 5 MiB');
     if (!/^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$/.test(c.bucket)) throw new Error(`invalid S3 bucket name "${c.bucket}"`);
@@ -125,7 +126,7 @@ export class S3BlobStore implements BlobStore {
   private target(key: string | null): { host: string; path: string } {
     const objectPath = key === null ? '' : '/' + this.cfg.prefix + checkBlobKey(key);
     const port = this.base.port ? `:${this.base.port}` : '';
-    if (this.cfg.forcePathStyle) return { host: this.base.hostname + port, path: encodePath(`${this.base.pathname.replace(/\/+$/, '')}/${this.cfg.bucket}${objectPath}`) };
+    if (this.cfg.forcePathStyle) return { host: this.base.hostname + port, path: encodePath(`${trimTrailingSlashes(this.base.pathname)}/${this.cfg.bucket}${objectPath}`) };
     return { host: `${this.cfg.bucket}.${this.base.hostname}${port}`, path: encodePath(objectPath || '/') };
   }
 

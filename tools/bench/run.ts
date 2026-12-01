@@ -27,7 +27,7 @@
 //
 // Common options: --headless --uncapped --runs N --warmup N --scenes website,shapes --out <file.json>
 //   --label <text> --channel chrome|chromium --width 1600 --height 1000 --dpr 2 --port 5199
-//   --cache-dir <dir> (ref trees and builds; default $TMPDIR/linora-bench) --url <running app> --root <dir>
+//   --cache-dir <dir> (ref trees and builds; default ${XDG_CACHE_HOME:-~/.cache}/linora-bench) --url <running app> --root <dir>
 
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';

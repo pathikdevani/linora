@@ -9,7 +9,7 @@
 
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { homedir } from 'node:os';
 import { dirname, join, relative, resolve } from 'node:path';
 
 export const REPO = resolve(import.meta.dirname, '../..');
@@ -25,7 +25,11 @@ export interface Tree {
   sha: string | null;
 }
 
-export const defaultCacheDir = () => join(tmpdir(), 'linora-bench');
+/**
+ * Ref trees and builds persist across runs, so they live in the user's own cache directory ($XDG_CACHE_HOME, else
+ * ~/.cache), not under a fixed name in a shared temp directory that another local user could create first.
+ */
+export const defaultCacheDir = () => join(process.env.XDG_CACHE_HOME || join(homedir(), '.cache'), 'linora-bench');
 
 function git(argv: string[]): string {
   return execFileSync('git', argv, { cwd: REPO, encoding: 'utf8' }).trim();
@@ -49,8 +53,14 @@ export function refTree(ref: string, cacheDir = defaultCacheDir()): Tree {
   if (!existsSync(join(root, '.complete'))) {
     rmSync(root, { recursive: true, force: true });
     mkdirSync(root, { recursive: true });
-    // git archive | tar -x: read-only for the repository.
-    execFileSync('sh', ['-c', `git archive ${sha} | tar -x -C "$0"`, root], { cwd: REPO, stdio: ['ignore', 'ignore', 'inherit'] });
+    // git archive, then tar -x: read-only for the repository; argument arrays, no shell.
+    const archive = `${root}.tar`;
+    try {
+      execFileSync('git', ['archive', '--format=tar', '-o', archive, sha], { cwd: REPO, stdio: ['ignore', 'ignore', 'inherit'] });
+      execFileSync('tar', ['-x', '-f', archive, '-C', root], { stdio: ['ignore', 'ignore', 'inherit'] });
+    } finally {
+      rmSync(archive, { force: true });
+    }
     if (existsSync(join(REPO, 'node_modules')) && !existsSync(join(root, 'node_modules'))) symlinkSync(join(REPO, 'node_modules'), join(root, 'node_modules'), 'dir');
     writeFileSync(join(root, '.complete'), `${sha}\n`);
   }

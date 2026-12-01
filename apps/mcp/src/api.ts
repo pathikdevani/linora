@@ -3,6 +3,7 @@
 // ToolErrors whose hints tell the agent what to do (re-list ids, ask for access, retry later).
 
 import { API, SNAPSHOT_SEQ_HEADER, apiPath, type ApiBody, type ApiQuery, type ApiResponse, type ApiRoute, type RouteDef } from '@linorahq/shared';
+import { trimTrailingSlashes } from './config.ts';
 import { ToolError } from './errors.ts';
 
 export interface ApiClientOptions {
@@ -40,7 +41,7 @@ export class ApiClient {
   forwardedFor: string | null = null;
 
   constructor(base: string, token: string, opts: ApiClientOptions = {}) {
-    this.base = base.replace(/\/+$/, '');
+    this.base = trimTrailingSlashes(base);
     this.token = token;
     this.timeoutMs = opts.timeoutMs ?? 15_000;
     this.retryBudgetMs = opts.retryBudgetMs ?? 6_000;
