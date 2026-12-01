@@ -14,7 +14,7 @@ import { Emitter } from './derive.ts';
 import { loadBundledFont } from './font.ts';
 import { engineMemoryReport, type EngineMemoryReport } from './memory.ts';
 import { REMOTE_SLOTS, type Affine, type Box } from './prims.ts';
-import { hitTest, queryRect, selectionBounds } from './query.ts';
+import { RectQuery, hitTest, queryRect, selectionBounds } from './query.ts';
 import { Renderer } from './renderer.ts';
 import { DIRTY_LOD, RenderScene } from './scene.ts';
 import { DocSync, type DirtyView } from './sync.ts';
@@ -219,30 +219,8 @@ export class Engine {
 
   /** Replaces the selection (handles; dead handles and the root are ignored). */
   setSelection(handles: ArrayLike<number>) {
-    const sc = this.scene;
-    const doc = this.docRef;
-    if (!doc) return;
-    const old = sc.selection;
-    if (handles.length === 0 && old.length === 0) return;
-    const kf = doc.cols.kindFlags;
-    const many = old.length + handles.length > sc.chunkCount;
-    for (let i = 0; i < old.length; i++) {
-      sc.setSelBit(old[i], false);
-      if (!many) this.sync.markFlags(old[i]);
-    }
-    const out = new Int32Array(handles.length);
-    let k = 0;
-    for (let i = 0; i < handles.length; i++) {
-      const h = handles[i];
-      if (h <= 0 || h >= sc.nodeCap || (kf[h] & 31) === 31 || sc.isSelected(h)) continue;
-      sc.setSelBit(h, true);
-      out[k++] = h;
-      if (!many) this.sync.markFlags(h);
-    }
-    if (many) this.sync.markAll(1);
-    sc.selection = k === out.length ? out : out.slice(0, k);
-    sc.selCount = k;
-    sc.selVersion++;
+    if (!this.docRef) return;
+    this.sync.select(handles);
   }
 
   private rebuildSelectionList() {
@@ -278,6 +256,14 @@ export class Engine {
   queryRect(x0: number, y0: number, x1: number, y1: number): Int32Array {
     if (!this.docRef) return new Int32Array(0);
     return queryRect(this.scene, this.em, x0, y0, x1, y1);
+  }
+
+  /**
+   * A rect query for one marquee drag: update() per move re-derives only the chunks the rect's change
+   * reached (RectQuery). Keep it for the drag and drop it after.
+   */
+  rectQuery(): RectQuery {
+    return new RectQuery(this.scene, this.em);
   }
 
   contentBounds(): Box | null {

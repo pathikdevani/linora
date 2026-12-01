@@ -54,6 +54,8 @@ export class RenderScene {
   primStart = new Int32Array(0);
   /** Selection bitset by handle (the editor's selection, mirrored here so flags can be derived). */
   selBits = new Uint32Array(0);
+  /** All-zero spare for selBits: DocSync.select builds the next selection in it, then swaps the two. */
+  selSpare = new Uint32Array(0);
   /** 1 + remote drag slot per handle (ADR 0501), allocated on first use. */
   remote: Uint8Array | null = null;
 
@@ -101,6 +103,8 @@ export class RenderScene {
   structVersion = 0;
   geomVersion = 0;
   selVersion = 0;
+  /** Bumped by every change set applied and every rebuild: caches of derived content (RectQuery) compare it. */
+  changeVersion = 0;
 
   /** Node capacity (tools/bench name). */
   get objCap(): number {
@@ -116,6 +120,7 @@ export class RenderScene {
     this.nodeCap = 0;
     this.primStart = new Int32Array(0);
     this.selBits = new Uint32Array(0);
+    this.selSpare = new Uint32Array(0);
     this.remote = null;
     this.primCount = 0;
     this.selCount = 0;
@@ -126,6 +131,7 @@ export class RenderScene {
     this.structVersion++;
     this.geomVersion++;
     this.selVersion++;
+    this.changeVersion++;
   }
 
   ensureNodes(cap: number) {
@@ -232,7 +238,7 @@ export class RenderScene {
     };
     return {
       primStart: b(this.primStart),
-      selection: b(this.selBits, this.selection, this.remote),
+      selection: b(this.selBits, this.selSpare, this.selection, this.remote),
       chunkMeta: b(
         this.cMinX, this.cMinY, this.cMaxX, this.cMaxY, this.gMinX, this.gMinY, this.gMaxX, this.gMaxY, this.cSubArea,
         this.cBig, this.cBigN, this.cLive, this.cSel, this.cRem, this.cGroups, this.cFirst, this.cDirty,

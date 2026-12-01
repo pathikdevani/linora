@@ -120,6 +120,7 @@ export class DocSync {
     sc.liveCount = this.doc.nodeCount - 1;
     sc.structVersion++;
     sc.geomVersion++;
+    sc.changeVersion++;
   }
 
   // ---------------------------------------------------------------- ranges in paint order
@@ -271,12 +272,57 @@ export class DocSync {
     if (s >= 0) this.markRange(s, this.subtreeEnd(h), DIRTY_FLAGS);
   }
 
+  /**
+   * Replaces the selection (Engine.setSelection; dead handles and the root are ignored). Only nodes
+   * that join or leave it get their flags rewritten, so a marquee over millions of nodes re-flags the
+   * band it swept since the last move, not every chunk.
+   */
+  select(handles: ArrayLike<number>) {
+    const sc = this.sc;
+    const old = sc.selection;
+    if (handles.length === 0 && old.length === 0) return;
+    const kf = this.doc.cols.kindFlags;
+    // the new set is built in the all-zero spare bitset, then the two swap
+    if (sc.selSpare.length !== sc.selBits.length) sc.selSpare = new Uint32Array(sc.selBits.length);
+    const next = sc.selSpare;
+    // above this many changed nodes (an eighth of the instances), re-flagging every chunk is cheaper
+    const limit = Math.max(sc.chunkCount, sc.primCount >> 3);
+    let changed = 0;
+    const out = new Int32Array(handles.length);
+    let k = 0;
+    for (let i = 0; i < handles.length; i++) {
+      const h = handles[i];
+      if (h <= 0 || h >= sc.nodeCap || (kf[h] & 31) === 31) continue;
+      const w = h >>> 5;
+      const bit = 1 << (h & 31);
+      if (next[w] & bit) continue;
+      next[w] |= bit;
+      out[k++] = h;
+      if (!sc.isSelected(h) && changed++ < limit) this.markFlags(h);
+    }
+    for (let i = 0; i < old.length; i++) {
+      const h = old[i];
+      if ((next[h >>> 5] & (1 << (h & 31))) === 0 && changed++ < limit) this.markFlags(h);
+    }
+    if (changed > limit) this.markAll(DIRTY_FLAGS);
+    // every set bit of the old bitset belongs to a handle in `old` (elsewhere bits are only cleared):
+    // clearing their words zeroes it for the next call
+    const prev = sc.selBits;
+    for (let i = 0; i < old.length; i++) prev[old[i] >>> 5] = 0;
+    sc.selBits = next;
+    sc.selSpare = prev;
+    sc.selection = k === out.length ? out : out.slice(0, k);
+    sc.selCount = k;
+    sc.selVersion++;
+  }
+
   // ---------------------------------------------------------------- change sets
 
   apply(cs: ChangeSet) {
     const sc = this.sc;
     const doc = this.doc;
     const kf = doc.cols.kindFlags;
+    sc.changeVersion++;
     sc.ensureNodes(doc.cols.capacity);
     const ps = sc.primStart;
     this.unlaidN = 0;

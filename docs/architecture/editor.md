@@ -13,7 +13,7 @@ Owner: ED1 (wave 3; WP-E before). ADRs 0008 (undo), 0013 (engine), 0007 (drag pr
   - `move.ts` also handles frames ([ADR 0521](../decisions/0521-frames-as-screens.md)):
     - frame-label clicks;
     - the top-level frame background acts as empty canvas;
-    - the marquee encloses-or-children rule;
+    - the marquee encloses-or-children rule (the marquee queries through an engine `RectQuery` kept for the drag, ADR 0508);
     - drop-to-reparent on move;
     - content-preserving resize of a single page-aligned frame.
   - `index.ts`: the registry (`TOOLS` by tool id, `DRAGS` by drag kind).

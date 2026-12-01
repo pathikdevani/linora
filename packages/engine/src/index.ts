@@ -9,7 +9,7 @@ export * from './prims.ts';
 export { RenderScene } from './scene.ts';
 export { Emitter, countOf, STAGE_CHUNKS, type GpuSink } from './derive.ts';
 export { DocSync } from './sync.ts';
-export { LARGE_SELECTION } from './query.ts';
+export { LARGE_SELECTION, RectQuery } from './query.ts';
 export * from './renderer.ts';
 export * from './camera.ts';
 export * from './perf.ts';

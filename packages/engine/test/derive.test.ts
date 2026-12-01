@@ -1,14 +1,14 @@
 import './dom-stub.ts';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { createDoc, decodeSnapshot, keyBetween } from '@linorahq/doc';
+import { createDoc, decodeSnapshot, generateShapes, keyBetween } from '@linorahq/doc';
 import { NodeKind, OpKind, Prop, ROOT_ID, TextAlign, TextSizing, makeNodeId, type DocCore, type Op, type PropValue } from '@linorahq/shared';
 import { FakeGpu } from './fake-gpu.ts';
 import { Emitter } from '../src/derive.ts';
 import { RenderScene } from '../src/scene.ts';
 import { DocSync } from '../src/sync.ts';
-import { hitTest } from '../src/query.ts';
-import { F_HIDDEN, F_SELECTED, STRIDE, T_GLYPH, T_LINE, T_RECT } from '../src/prims.ts';
+import { RectQuery, hitTest, queryRect } from '../src/query.ts';
+import { CHUNK, F_HIDDEN, F_SELECTED, STRIDE, T_GLYPH, T_LINE, T_RECT } from '../src/prims.ts';
 
 interface Rig {
   doc: DocCore;
@@ -203,6 +203,107 @@ test('selection flags propagate to descendants of a selected frame', () => {
   assert.equal(r.gpu.flags[4] & F_SELECTED, F_SELECTED);
   assert.equal(r.gpu.flags[8] & F_SELECTED, 0);
   assert.equal(r.sc.cSel[0], 2);
+});
+
+test('select() re-flags only the chunks of nodes that join or leave the selection', () => {
+  const doc = createDoc('t');
+  const n = 20 * CHUNK;
+  const g = generateShapes(n, { client: 1, mix: 'rect' });
+  assert.equal(doc.apply(g.blocks.map((block) => ({ k: OpKind.CREATE_BULK, block })), { origin: 'local', client: 1 }).rejected.length, 0);
+  const r = rig(doc);
+  const all: number[] = [];
+  for (let h = doc.firstChild(0); h >= 0; h = doc.cols.nextSibling[h]) all.push(h);
+  const selected = () => {
+    let k = 0;
+    for (let p = 0; p < r.sc.primCount; p++) if (r.gpu.flags[p * 4] & F_SELECTED) k++;
+    return k;
+  };
+  const flagged = (handles: number[]) => {
+    const before = r.sync.stats.flagChunks;
+    r.sync.select(handles);
+    r.sync.processDirty();
+    return r.sync.stats.flagChunks - before;
+  };
+  // a marquee growing over everything, then shrinking by a few nodes at the end
+  assert.equal(flagged(all), 20);
+  assert.equal(selected(), n);
+  assert.equal(flagged(all.slice(0, n - 10)), 1, 'only the last chunk changed');
+  assert.equal(selected(), n - 10);
+  assert.equal(r.sc.selection.length, n - 10);
+  // duplicates, the root and dead handles are ignored; an unchanged selection re-flags nothing
+  assert.equal(flagged([...all.slice(0, n - 10), all[0], 0, -1, 1e9]), 0);
+  assert.equal(r.sc.selection.length, n - 10);
+  // the swapped-out bitset was cleared: nothing outside the new set reads as selected
+  assert.equal(flagged([all[5]]), 20);
+  assert.equal(selected(), 1);
+  assert.deepEqual(Array.from(r.sc.selection), [all[5]]);
+  for (const h of [all[0], all[n - 1], all[n - 11]]) assert.equal(r.sc.isSelected(h), false);
+  assert.equal(flagged([]), 1);
+  assert.equal(selected(), 0);
+});
+
+test('RectQuery (marquee): every update finds what queryRect finds, re-deriving only chunks the rect change reached', () => {
+  counter = 1;
+  const doc = createDoc('t');
+  const g = generateShapes(120 * CHUNK, { client: 2, mix: 'mixed' });
+  assert.equal(doc.apply(g.blocks.map((block) => ({ k: OpKind.CREATE_BULK, block })), { origin: 'local', client: 2 }).rejected.length, 0);
+  const fr = create(doc, NodeKind.FRAME, ROOT_ID, [P(Prop.X, -500), P(Prop.Y, -500), P(Prop.W, 200), P(Prop.H, 200)]);
+  create(doc, NodeKind.RECT, fr, [P(Prop.W, 10), P(Prop.H, 10)]);
+  const r = rig(doc);
+  const q = new RectQuery(r.sc, r.em);
+  const b = r.sc.contentBounds()!;
+  const W = b.maxX - b.minX;
+  const H = b.maxY - b.minY;
+  const uniq = (a: Int32Array) => [...new Set(a)].sort((x, y) => x - y);
+  const check = (x0: number, y0: number, x1: number, y1: number) => {
+    const got = q.update(x0, y0, x1, y1);
+    assert.deepEqual(uniq(got), uniq(queryRect(r.sc, r.em, x0, y0, x1, y1)), `rect ${[x0, y0, x1, y1].map(Math.round)}`);
+    return q.derived;
+  };
+  // a drag from the top-left corner growing to everything, in small steps: each step re-derives a band
+  const steps = 40;
+  let most = 0;
+  for (let i = 1; i <= steps; i++) {
+    const d = check(b.minX - 1, b.minY - 1, b.minX + (W * i) / steps, b.minY + (H * i) / steps);
+    if (i > 1) most = Math.max(most, d);
+  }
+  assert.ok(most < r.sc.chunkCount / 3, `${most} of ${r.sc.chunkCount} chunks re-derived in one step`);
+  assert.equal(check(b.minX - 1, b.minY - 1, b.maxX, b.maxY), 0, 'an unchanged rect re-derives nothing');
+  assert.ok(q.frames > 0);
+  assert.deepEqual([...new Set(q.frameHandles())], [doc.handleOf(fr)]);
+  assert.equal((check(b.minX + W / 2, b.minY + H / 2, b.maxX, b.maxY), q.frames), 0, 'no frame in this part');
+  // random jumps, shrinking and growing
+  let seed = 7;
+  const rnd = () => ((seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
+  const randomRect = () => {
+    const xa = b.minX + rnd() * W;
+    const ya = b.minY + rnd() * H;
+    return [xa, ya, xa + rnd() * W * 0.6, ya + rnd() * H * 0.6] as const;
+  };
+  for (let i = 0; i < 30; i++) check(...randomRect());
+  // doc changes between moves: deletes, hidden, locked, moved and new layers; chunks left waiting for
+  // re-derivation (no processDirty) are derived from the doc by both queries
+  const kids = doc.children(ROOT_ID);
+  for (let round = 0; round < 6; round++) {
+    const ops: Op[] = [];
+    for (let i = 0; i < 40; i++) {
+      const id = kids[Math.floor(rnd() * kids.length)];
+      if (doc.handleOf(id) < 0 || id === fr) continue;
+      const what = Math.floor(rnd() * 4);
+      if (what === 0) ops.push({ k: OpKind.DELETE, ids: [id] });
+      else if (what === 1) ops.push({ k: OpKind.SET, id, props: [P(Prop.VISIBLE, false)] });
+      else if (what === 2) ops.push({ k: OpKind.SET, id, props: [P(Prop.LOCKED, true)] });
+      else ops.push({ k: OpKind.SET, id, props: [P(Prop.X, b.minX + rnd() * W), P(Prop.Y, b.minY + rnd() * H)] });
+    }
+    doc.apply(ops, { origin: 'local', client: 2 });
+    for (let i = 0; i < 5; i++) create(doc, NodeKind.RECT, ROOT_ID, [P(Prop.X, b.minX + rnd() * W), P(Prop.Y, b.minY + rnd() * H), P(Prop.W, 30), P(Prop.H, 30)]);
+    r.sync.apply(doc.drainChanges());
+    if (round % 2) r.sync.processDirty();
+    const rect = randomRect();
+    check(...rect);
+    assert.equal(check(...rect), 0);
+    check(rect[0], rect[1], rect[2] + W / 50, rect[3] + H / 50);
+  }
 });
 
 test('large scene across stage boundaries: deletes of multi-chunk text, moves, inserts match a rebuild', () => {

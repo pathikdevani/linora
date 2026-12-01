@@ -111,7 +111,7 @@ export const moveTool: ToolHandler = {
     }
     const base = e.shiftKey ? ed.selection.slice() : new Int32Array(0);
     if (!e.shiftKey) ed.setSelection([]);
-    ed.drag = { kind: 'marquee', x0: wx, y0: wy, x1: wx, y1: wy, base };
+    ed.drag = { kind: 'marquee', x0: wx, y0: wy, x1: wx, y1: wy, base, query: null };
   },
 };
 
@@ -439,15 +439,17 @@ export const endpointDrag: DragHandler<DragOf<'endpoint'>> = {
 /**
  * Figma's marquee rule for frames: a frame is selected only when the marquee encloses it completely
  * (then its layers are not selected separately); otherwise its layers the marquee touches are. One
- * kind check per result; the ancestor walk runs only when an enclosed frame was found.
+ * kind check per result; the ancestor walk runs only when an enclosed frame was found. `found`: the
+ * frames among `ids` when the caller knows them (RectQuery.frameHandles), saving a pass over `ids`.
  */
-export function filterMarquee(ed: Editor, ids: Int32Array, x0: number, y0: number, x1: number, y1: number): Int32Array {
+export function filterMarquee(ed: Editor, ids: Int32Array, x0: number, y0: number, x1: number, y1: number, found: Int32Array | null = null): Int32Array {
   const doc = ed.doc;
   const c = doc.cols;
+  const cand = found ?? ids;
   let frames: Set<number> | null = null;
   let dropped = false;
-  for (let i = 0; i < ids.length; i++) {
-    const h = ids[i];
+  for (let i = 0; i < cand.length; i++) {
+    const h = cand[i];
     if ((c.kindFlags[h] & KIND_MASK) !== NodeKind.FRAME) continue;
     const b = doc.bounds(doc.idOf(h), 'page');
     if (b && b.x >= x0 && b.y >= y0 && b.x + b.w <= x1 && b.y + b.h <= y1) (frames ??= new Set()).add(h);
@@ -473,7 +475,11 @@ export const marqueeDrag: DragHandler<DragOf<'marquee'>> = {
     const my0 = Math.min(d.y0, d.y1);
     const mx1 = Math.max(d.x0, d.x1);
     const my1 = Math.max(d.y0, d.y1);
-    const ids = filterMarquee(ed, ed.engine.queryRect(mx0, my0, mx1, my1), mx0, my0, mx1, my1);
+    // per move, only the chunks the rect's change reached are re-derived (RectQuery); the frame rule only
+    // applies when the marquee meets a frame
+    const q = (d.query ??= ed.engine.rectQuery());
+    const found = q.update(mx0, my0, mx1, my1);
+    const ids = q.frames > 0 ? filterMarquee(ed, found, mx0, my0, mx1, my1, q.frameHandles()) : found;
     if (d.base.length) {
       const all = new Int32Array(d.base.length + ids.length);
       all.set(d.base);

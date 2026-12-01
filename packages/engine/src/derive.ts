@@ -919,10 +919,19 @@ export class Emitter {
       const seg = Math.min(n - k, (((p >> CHUNK_SHIFT) + 1) << CHUNK_SHIFT) - p);
       if (p >= this.emitStart) {
         const i0 = p - (this.stageC0 << CHUNK_SHIFT);
-        this.sflags32.fill(word, i0, i0 + seg);
-        if (owners) {
-          this.sowner.fill(this.owner, i0, i0 + seg);
-          this.slocked.fill(this.ownerLocked, i0, i0 + seg);
+        if (seg === 1) {
+          // most nodes have one instance: plain stores beat three fill() calls
+          this.sflags32[i0] = word;
+          if (owners) {
+            this.sowner[i0] = this.owner;
+            this.slocked[i0] = this.ownerLocked;
+          }
+        } else {
+          this.sflags32.fill(word, i0, i0 + seg);
+          if (owners) {
+            this.sowner.fill(this.owner, i0, i0 + seg);
+            this.slocked.fill(this.ownerLocked, i0, i0 + seg);
+          }
         }
       }
       this.p = p + seg;

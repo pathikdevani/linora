@@ -4,7 +4,7 @@
 // only through the GPU preview (`Editor.setXf`) and queries.
 
 import type { Gesture, NodeId } from '@linorahq/shared';
-import type { Box } from '@linorahq/engine';
+import type { Box, RectQuery } from '@linorahq/engine';
 import type { Editor } from '../editor.ts';
 
 export type Tool = 'move' | 'hand' | 'rect' | 'ellipse' | 'line' | 'arrow' | 'triangle' | 'star' | 'pencil' | 'text' | 'frame';
@@ -21,7 +21,8 @@ export type Drag =
    */
   | { kind: 'frameresize'; handle: HandleId; b0: Box; id: NodeId; ox: number; oy: number; kids: Float64Array | null; kidXY: Float32Array | null; gesture: Gesture }
   | { kind: 'endpoint'; h: number; fx: number; fy: number; which: 0 | 1; P: Float64Array; gesture: Gesture }
-  | { kind: 'marquee'; x0: number; y0: number; x1: number; y1: number; base: Int32Array }
+  /** Marquee selection; `query` keeps per-chunk results between moves (created on the first move). */
+  | { kind: 'marquee'; x0: number; y0: number; x1: number; y1: number; base: Int32Array; query: RectQuery | null }
   | {
       kind: 'draw';
       id: NodeId;

@@ -88,6 +88,7 @@ Start with the [architecture overview](architecture/overview.md), then the [road
 | [0505](decisions/0505-transform-gpu-bake.md) | TRANSFORM baked on the GPU (transform feedback) | Accepted |
 | [0506](decisions/0506-e2-engine-memory.md) | E2 engine memory: f32 chunk metadata, smaller scratch | Accepted |
 | [0507](decisions/0507-frame-clipping.md) | Frame clipping by instance ranges and scissor (ED1 request; deferred) | Proposed |
+| [0508](decisions/0508-incremental-marquee-query.md) | Incremental marquee query: re-derive only the chunks the rect's change reached | Accepted |
 | [0520](decisions/0520-in-place-text-editing.md) | In-place text editing: hidden textarea, doc-side layout, one gesture per edit | Accepted |
 | [0521](decisions/0521-frames-as-screens.md) | Frames as screens: draw and drop into frames, labels, presets, layers drag and drop | Accepted |
 | [0601](decisions/0601-mcp-context-economy.md) | MCP context economy: text-first results, short handles, budgeted outlines | Accepted |
