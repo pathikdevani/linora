@@ -32,7 +32,9 @@ Measured on one reference machine (Apple M4 Pro, 48 GB, Chrome 158 via Playwrigh
 Known gaps against the project's own targets are tracked in the perf docs and the [roadmap](docs/ROADMAP.md).
 
 ## Quickstart
-Runs every tier in Docker on your machine, built from source. You need **Docker** (with Compose v2) and **Node 26.4** or newer.
+Runs every tier in Docker on your machine, built from source. You need:
+- **Docker** Engine 25 or newer with the `docker compose` plugin (Docker Desktop 4.27 or newer has both), with at least 4 GB of memory and 5 GB of free disk. On Windows, run everything inside WSL 2 ([Linux and Windows notes](docs/ops/deploy.md#linux-and-windows-wsl-2)).
+- **Node 26.4** or newer for the setup scripts, for example `nvm install 26` or an installer from nodejs.org.
 
 ```sh
 git clone https://github.com/pathikdevani/linora
@@ -42,11 +44,15 @@ npm run prod:env    # writes .env.prod with random secrets (mode 600)
 npm run prod:up     # builds the images from the current commit and starts the stack
 ```
 
-1. Open http://127.0.0.1:8080 and create an account.
-2. Check the stack end to end: `node deploy/smoke.mjs http://127.0.0.1:8080`.
+The first `prod:up` builds the images, which takes a few minutes plus downloads; later runs take about 30 s. It ends by printing the URL to open. If port 8080 is already in use, set `LINORA_PROD_PORT` in `.env.prod`, run `npm run prod:up` again, and use that port below.
+
+1. Open http://127.0.0.1:8080, choose **Create an account** and sign up. Create a project and a file, and draw. Open the same file in a second browser to see edits arrive live.
+2. Check the stack end to end: `node deploy/smoke.mjs http://127.0.0.1:8080`. Each run signs up a throwaway `smoke-…@example.com` account.
 3. Connect an agent: [docs/guides/mcp.md](docs/guides/mcp.md).
 
-Stop with `npm run prod:down` (data is kept); update with `git pull && npm run prod:up`. The stack listens on 127.0.0.1 only and uses plain HTTP, and sign-up on it is open to anyone who can reach it. Before you expose it to other devices or the internet, read [docs/ops/deploy.md](docs/ops/deploy.md): TLS, invite-only sign-up, backups and scaling.
+Stop with `npm run prod:down` (data is kept) and start again with `npm run prod:up`. A running stack also comes back by itself when Docker restarts. Update with `git pull && npm run prod:up`. To remove the stack with all its data, run `npm run prod:down -- -v --rmi local`. If something fails (a port in use, Docker not running, a TLS-intercepting proxy, low memory), see [Troubleshooting](docs/ops/deploy.md#troubleshooting).
+
+The stack listens on 127.0.0.1 only and uses plain HTTP, and sign-up on it is open to anyone who can reach it. Before you expose it to other devices or the internet, read [docs/ops/deploy.md](docs/ops/deploy.md): TLS, invite-only sign-up, backups and scaling.
 
 ## Develop
 Each tier runs as its own process with hot reload:

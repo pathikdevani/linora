@@ -158,8 +158,9 @@ The project is `LINORA_PROD_PROJECT` in `.env.prod`, which `npm run prod:env` wr
 | Task | Command |
 |---|---|
 | First time: secrets | `npm run prod:env` (writes `.env.prod`) |
-| Build + start, or update to the latest commit | `npm run prod:up` (another commit: `npm run prod:up -- --ref <ref>`) |
-| Behind a TLS-intercepting proxy | the proxy CA is read from `LINORA_BUILD_CA`, else `NODE_EXTRA_CA_CERTS`, e.g. `LINORA_BUILD_CA=~/certs/proxy-root-ca.pem npm run prod:up` |
+| Build + start, or update to the latest commit | `npm run prod:up` (another commit: `npm run prod:up -- --ref <ref>`). It stops before building when another program holds the edge port, and prints the URL when the stack is healthy |
+| Use another port than 8080 | set `LINORA_PROD_PORT` in `.env.prod`, then `npm run prod:up` |
+| Behind a TLS-intercepting proxy | the proxy CA is read from `LINORA_BUILD_CA`, else `NODE_EXTRA_CA_CERTS`, e.g. `LINORA_BUILD_CA=~/certs/proxy-root-ca.pem npm run prod:up` ([Troubleshooting](#troubleshooting)) |
 | Deployed revision | `docker inspect -f '{{index .Config.Labels "org.opencontainers.image.revision"}}' linora-prod-api-1` (`<project>-api-1`) |
 | Status | `npm run prod:ps` |
 | Logs | `npm run prod:logs [-- api realtime ...]` |
@@ -167,7 +168,9 @@ The project is `LINORA_PROD_PROJECT` in `.env.prod`, which `npm run prod:env` wr
 | Smoke test | `node deploy/smoke.mjs http://127.0.0.1:8080` (any origin the stack serves, e.g. a LAN host) |
 | LAN mode on / off | set / empty `LINORA_PROD_LAN_HOSTS` in `.env.prod`, then `npm run prod:up` (below) |
 | Stop (keep data) | `npm run prod:down` |
+| Start again after a stop | `npm run prod:up`. Without a stop, the stack restarts by itself whenever Docker starts (`restart: unless-stopped`) |
 | Stop and delete data | `npm run prod:down -- -v` |
+| Remove everything | `npm run prod:down -- -v --rmi local` (containers, networks, volumes and the images built for this project; shared base images such as `postgres` stay, `docker image prune -a` removes unused ones), then delete the clone |
 | Throwaway copy (tests) | `npm run prod:up -- --project <name> --env-file <file>`, where the file sets its own `LINORA_PROD_PROJECT=<name>`, `LINORA_PROD_PORT` and `LINORA_PROD_EDGE_SUBNET`, so later compose commands with that file reach the copy, not your stack |
 
 Data lives in the project's `pgdata`, `s3data` and `blobs` volumes.
@@ -196,3 +199,41 @@ Firewall: with the macOS application firewall on, Docker Desktop's `com.docker.b
 **Trade-off:** this is plain HTTP. Anyone on the same network can read passwords, session cookies and documents in transit. While LAN mode is on, the edge listens on every network the machine joins, and signup is open. Turn it off on networks you don't trust: empty `LINORA_PROD_LAN_HOSTS`, then `npm run prod:up`. If a session may have been exposed, revoke it in account settings (`/v1/me/sessions`). Docker Desktop shows every client to the edge as one address (192.168.65.1 with the 0.0.0.0 bind), so all devices share the per-IP limits (10 sign-ins, then 1 per 6 s).
 
 **When the IP changes:** a `.local` URL keeps working if the Mac advertises its name. Otherwise, reserve the IP for this Mac in the router's DHCP settings, or update `LINORA_PROD_LAN_HOSTS` and run `npm run prod:up`. A bare `docker compose ... up` without prod-up drops back to 127.0.0.1-only (the LAN variables are derived by `deploy/lan.mjs`).
+
+### Linux and Windows (WSL 2)
+The prod-like stack is developed and checked on macOS with Docker Desktop. On Linux and Windows the same commands apply, with these differences:
+- **Linux:** install Docker Engine 25 or newer with the Compose plugin from Docker's own packages (`docker compose version` must work; the old `docker-compose` v1 is not enough). Let your user run Docker without sudo (the `docker` group, then log in again, or rootless Docker): prod-up calls `docker` as you, and `sudo npm ...` usually can't find a Node installed with nvm. Docker Engine has no memory setting of its own, so the machine itself needs the free memory.
+  - LAN mode: find the address with `hostname -I` or `ip -4 addr` instead of `ipconfig getifaddr en0`; a `.local` name needs Avahi. Docker publishes ports through its own firewall rules, which bypass ufw, so in LAN mode the edge is reachable from the network whatever ufw says.
+- **Windows:** run everything inside a WSL 2 distribution (Ubuntu, for example) with Docker Desktop's WSL 2 backend, and turn on its integration for that distribution (Docker Desktop: Settings > Resources > WSL integration).
+  - Install Node 26.4 inside WSL (nvm works there), and clone with WSL's git into the Linux file system (`~/linora`, not `/mnt/c/...`). Builds are much faster there, `.env.prod` keeps its mode 600, and Git for Windows may convert line endings, which breaks the shell steps of the image build.
+  - Open http://127.0.0.1:8080 in a Windows browser; Docker Desktop forwards the port. Docker's memory is WSL's limit (`memory=` under `[wsl2]` in `%UserProfile%\.wslconfig`).
+  - LAN mode under WSL is untested. The edge is published on Windows, so Windows Firewall must allow the port, and prod-up may warn that the Windows IP is not an address of this machine, because it checks WSL's own addresses.
+
+### Troubleshooting
+| Symptom | Cause and fix |
+|---|---|
+| `prod-up: port 8080 is already in use by another program`, or Docker's `Bind for ...:8080 failed: port is already allocated` | Another program, or another Linora stack, holds the port. Set `LINORA_PROD_PORT=8081` in `.env.prod`, run `npm run prod:up` again, and use the new port in every URL (browser, smoke test, MCP). `lsof -nP -iTCP:8080 -sTCP:LISTEN` shows what holds it. |
+| `Cannot connect to the Docker daemon` or `failed to connect to the docker API ... check if the daemon is running` | Docker isn't running. Start Docker Desktop (macOS: `open -a Docker`) or the service (Linux: `sudo systemctl start docker`), wait until `docker info` answers, and run the command again. |
+| `prod-up: docker is not installed or not on PATH` | Install Docker (see the [Quickstart](../../README.md#quickstart) requirements). |
+| `Pool overlaps with other one on this address space` | The edge network's fixed subnet, 172.31.250.0/24, is taken by another Docker network (a second Linora stack, for example) or a VPN route. Set `LINORA_PROD_EDGE_SUBNET` in `.env.prod` to a free private /24, such as `172.31.251.0/24`, and run `npm run prod:up`. |
+| `npm ci` or the image build fails with `SELF_SIGNED_CERT_IN_CHAIN`, `UNABLE_TO_GET_ISSUER_CERT_LOCALLY` or `unable to get local issuer certificate` | A TLS-intercepting proxy (common on company networks and with some security software) re-signs HTTPS with its own root CA. Get that CA as a PEM file (your IT team has it), then `export NODE_EXTRA_CA_CERTS=/path/to/proxy-root-ca.pem` before `npm ci` and `npm run prod:up`. prod-up hands it to the image build as a BuildKit secret, never into an image; `LINORA_BUILD_CA` sets it for the build alone. If pulling base images fails with `x509: certificate signed by unknown authority`, Docker itself needs the CA: add it to the system's trusted certificates and restart Docker. |
+| The build stops with `exit code: 137` or `Killed`, a tier keeps restarting in `npm run prod:ps`, or prod-up ends with `is unhealthy` or `dependency failed to start` | Usually too little memory for Docker. Give it at least 4 GB (Docker Desktop: Settings > Resources; WSL: `.wslconfig`) and run `npm run prod:up` again. `docker inspect -f '{{.State.OOMKilled}}' <project>-<service>-1` confirms an out-of-memory kill; `npm run prod:logs -- <service>` shows the rest. Idle, the whole stack uses about 300 MB. The `mem_limit` values in docker-compose.prod.yml are caps, not reservations; only the large-page compactor can approach its 4 GB, while it compacts a very large page. |
+| `npm ci` warns `EBADENGINE` with `required: { node: '>=26.4.0' }`, prod-up says `Node ... is too old`, or `npm run prod:env` prints nothing | Node is older than 26.4. Install a newer one (`nvm install 26`), check `node --version`, and start again from `npm ci`. |
+| `prod-up: git rev-parse ...: not a git repository` | prod-up builds a committed revision, so it needs a git clone, not a downloaded source archive. |
+| `smoke: FAIL signup` with 403 | Sign-up is invite-only: add `@example.com` to `LINORA_PROD_SIGNUP_ALLOWLIST` while you run the smoke test. |
+| Another device can't open the app | The stack listens on 127.0.0.1 only until you turn on [LAN mode](#lan-mode-other-devices-on-the-same-network). |
+
+Output that looks alarming but is fine:
+- prod-up lists `db-roles`, `migrate` and `s3-init` as `Exited`. They are one-shot jobs (database logins, migrations, the bucket), and prod-up fails if one of them fails.
+- `npm ci` prints `npm warn allow-scripts ... fsevents`: npm asks you to approve the install script of fsevents, an optional macOS file watcher for the dev server. The Quickstart doesn't need it.
+- The `db` log says `initdb: warning: enabling "trust" authentication for local connections` and `no usable system locales were found`. Trust applies only inside the database container; every tier logs in over the network with its own password.
+
+**Reset a throwaway install.** This deletes all of its data:
+
+```sh
+npm run prod:down -- -v        # containers, networks and volumes
+npm run prod:env -- --force    # new secrets; the old .env.prod is backed up next to it
+npm run prod:up
+```
+
+`--force` writes default settings, so copy `LINORA_PROD_PORT`, `LINORA_PROD_LAN_HOSTS`, `LINORA_PROD_EDGE_SUBNET` or the sign-up settings over from the backup before `prod:up`. To remove Linora completely, run `npm run prod:down -- -v --rmi local` and delete the clone.

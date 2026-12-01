@@ -2,7 +2,7 @@
 
 Linora ships an [MCP](https://modelcontextprotocol.io) server, so an agent such as Claude Code can list your projects, read pages and draw on them as a collaborator. People on the page see the agent's cursor, selection and edits live, and the agent's undo only reverts its own edits. Design and limits: [architecture/mcp.md](../architecture/mcp.md).
 
-You need a running Linora (the [quickstart](../../README.md#quickstart) starts one at http://127.0.0.1:8080) and an account on it.
+You need a running Linora (the [quickstart](../../README.md#quickstart) starts one at http://127.0.0.1:8080) and an account on it. The examples use port 8080; if you set another `LINORA_PROD_PORT`, use yours.
 
 ## 1. Create a personal access token
 1. Open the web app, then **Access tokens** in the top bar (http://127.0.0.1:8080/#/tokens).
@@ -28,7 +28,7 @@ claude mcp add --transport http linora http://127.0.0.1:8080/mcp \
   --header "Authorization: Bearer linora_pat_..."
 ```
 
-Add `--scope user` to use it in every project. To share the setup with your team in a project's `.mcp.json`, keep the token out of the file; Claude Code expands `${LINORA_PAT}` from your environment:
+Without a scope, Claude Code adds the server for the current directory only; add `--scope user` to use it in every project. To share the setup with your team in a project's `.mcp.json`, keep the token out of the file; Claude Code expands `${LINORA_PAT}` from your environment:
 
 ```json
 {
@@ -81,6 +81,14 @@ Any client that speaks Streamable HTTP needs only the URL and the `Authorization
 - Settings: `LINORA_URL` (the API origin), `LINORA_TOKEN` (stdio only), `LINORA_MCP_TRANSPORT` (`stdio` or `http`), `LINORA_MCP_HOST` (127.0.0.1), `LINORA_MCP_PORT` (8789), `LINORA_MCP_REALTIME_URL` and `LINORA_MCP_JOIN_TIMEOUT_MS` (15000). Hosted limits and their settings: [architecture/mcp.md](../architecture/mcp.md#hosted-limits-adr-0603).
 
 ## Troubleshooting
+To test the endpoint and a token without any client, send an `initialize` request. A working setup answers with `"serverInfo":{"name":"linora",...}`; otherwise the error matches a row below. The session it opens closes after 30 idle minutes.
+
+```sh
+curl -s http://127.0.0.1:8080/mcp -H "Authorization: Bearer linora_pat_..." \
+  -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"curl","version":"0"}}}'
+```
+
 | Symptom | Cause and fix |
 |---|---|
 | `401 missing Authorization: Bearer <personal access token>` | The client sends no header. Check the `--header` or `headers` entry, including the word `Bearer`. |
