@@ -123,7 +123,7 @@ services:
 
   # Creates the bucket once (409 when it already exists is fine).
   s3-init:
-    image: curlimages/curl:8.17.0
+    image: curlimages/curl:8.23.0
     depends_on: { s3: { condition: service_healthy } }
     environment:
       S3_SECRET: ${LINORA_PROD_S3_SECRET}
