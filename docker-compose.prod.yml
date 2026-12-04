@@ -58,7 +58,7 @@ x-after-migrate: &after-migrate
 
 services:
   db:
-    image: postgres:18-alpine
+    image: postgres:19-alpine
     environment:
       POSTGRES_USER: linora
       POSTGRES_PASSWORD: ${LINORA_PROD_DB_PASSWORD:?run npm run prod:env}

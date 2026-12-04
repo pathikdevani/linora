@@ -7,7 +7,7 @@ name: linora
 
 services:
   db:
-    image: postgres:18-alpine
+    image: postgres:19-alpine
     environment:
       POSTGRES_USER: linora
       POSTGRES_PASSWORD: ${LINORA_DEV_DB_PASSWORD:-linora}
