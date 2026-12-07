@@ -14,6 +14,6 @@
     "test": "node --env-file-if-exists=../../.env --test 'test/*.test.ts'"
   },
   "dependencies": {
-    "postgres": "4.1.1"
+    "postgres": "4.2.0"
   }
 }

@@ -14,7 +14,7 @@
     "bench": "node --env-file-if-exists=../../.env bench/harness.ts"
   },
   "dependencies": {
-    "postgres": "4.1.1",
+    "postgres": "4.2.0",
     "uWebSockets.js": "https://github.com/uNetworking/uWebSockets.js/archive/refs/tags/v20.69.0.tar.gz"
   }
 }
