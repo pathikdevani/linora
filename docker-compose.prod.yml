@@ -100,7 +100,7 @@ services:
     restart: "no"
 
   s3:
-    image: versity/versitygw:v1.11.0
+    image: versity/versitygw:v1.12.0
     environment:
       ROOT_ACCESS_KEY_ID: linora
       ROOT_SECRET_ACCESS_KEY: ${LINORA_PROD_S3_SECRET}
