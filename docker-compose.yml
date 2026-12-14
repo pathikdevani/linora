@@ -28,7 +28,7 @@ services:
   # dev and CI use this instead (ADR 0901). Path-style addressing, SigV4, region us-east-1, one root key.
   # Tests create and delete their own bucket; the dev path creates LINORA_S3_BUCKET on first use.
   s3:
-    image: versity/versitygw:v1.11.0
+    image: versity/versitygw:v1.12.0
     environment:
       ROOT_ACCESS_KEY_ID: linora
       ROOT_SECRET_ACCESS_KEY: ${LINORA_DEV_S3_PASSWORD:-linoradevsecret}
